@@ -1,6 +1,6 @@
 # ChemInsight3D
 
-ChemInsight3D is a Python program for visualizing molecular orbitals and electron density in 3D. It reads wavefunctions from Gaussian (`.fchk`/`.fck`), Molden (`.molden`) and NBO (`.47`/`.31` with a key file) output. From them it computes orbital and density grids (cube data), localizes orbitals with the Pipek–Mezey method, and displays the results. It also opens existing `.cube` files.
+ChemInsight3D is a Python program for visualizing molecular orbitals and electron density in 3D. It reads wavefunctions from Gaussian (`.fchk`/`.fck`), Molden (`.molden`) and NBO (`.47`/`.31` with a key file) output. From them it computes orbital and density grids (cube data), localizes orbitals (Pipek–Mezey or Boys), and displays the results. It also computes bond orders, the electrostatic potential and non-covalent interaction surfaces, shows orbital energy diagrams, and opens existing `.cube` files.
 
 ## Download
 
@@ -22,9 +22,23 @@ Do not extract the Linux archive with a Windows tool (Explorer, 7-Zip, WinRAR), 
 | Module | Purpose |
 |---|---|
 | `ChemInsight3D.py` | Viewer application (PyQt5 + PyVista) and program entry point |
+| `orbital_pickers.py` | Orbital-picker dialogs for the three source formats and the threads that compute their cubes |
+| `scientific_analysis.py`, `scientific_analysis_dialog.py` | Quantitative analysis calculations and six analysis tabs |
+| `analysis_dialogs.py` | 2D contour, radial density and basis/coefficient table windows |
+| `contour_plot.py` | Contour levels (±base·2ⁿ or linear), slice choice and metal/ligand bond sticks for the 2D contour window |
+| `source_details.py` | Orbital metadata attached to computed cubes, and population analysis |
+| `ui_common.py`, `elements.py` | Shared Qt helpers; element symbols, radii and colours |
 | `fchk_read.py`, `read_molden.py`, `nbo_read.py` | File readers. All three return the same basis, geometry and orbital data structures |
 | `localization_io.py` | Pipek–Mezey localization, Fock matrices and occupations |
+| `localization_methods.py` | Boys localization and the dipole integrals it needs |
 | `density_analysis.py` | Total, alpha, beta and spin density grids |
+| `bond_orders.py`, `bond_order_dialog.py` | Bond indices (the definitions of nbotools): Mayer, Wiberg and Nalewajski–Mrozek in the AO basis, in NAOs built from the density, and for NBO sources in NBO's NAO, NHO, PNAO and PNHO bases |
+| `nao.py` | Natural atomic orbitals from the density and overlap (Reed–Weinstock–Weinhold procedure), so fchk and Molden sources get an NAO basis |
+| `esp.py` | Electrostatic potential (McMurchie–Davidson integrals; the C++ extension evaluates them) |
+| `nci.py` | Non-covalent interaction (NCI) surfaces from a density cube |
+| `energy_levels.py`, `energy_diagram_dialog.py` | Orbital energy diagram and density of states |
+| `isosurface_fraction.py` | The share of the orbital or density the isosurface encloses |
+| `animation_export.py`, `model_export.py` | MP4/GIF animations; glTF, OBJ, PLY and STL models |
 | `grid_utils.py` | Builds cube grids and evaluates orbitals on them |
 | `overlap_matrix.py` | AO overlap matrix |
 | `angular_funct.py`, `bas_dict.py` | Angular parts of spherical Gaussian basis functions |
@@ -34,11 +48,22 @@ Do not extract the Linux archive with a Windows tool (Explorer, 7-Zip, WinRAR), 
 | `*.cpp`, `build_native_extensions.py` | Optional C++ extensions and their build script |
 | `tests/` | Test suite |
 
+## Quantitative analysis
+
+The **Analysis** menu includes fragment contributions and projected DOS;
+full-density Mulliken, Lowdin, and computed-NAO charges/spin populations;
+quantitative density differences and grid diagnostics; AO/grid orbital matching;
+an interactive NCI scatter plot linked to 3D regions; and atom-to-atom and
+spherically averaged radial profiles. Tables export to CSV and plots to
+PNG/PDF/SVG. See [analysis methods and provenance](ANALYSIS_METHODS.md) for
+formulas, units, limitations, and the basis-order preservation contract.
+
 ## Dependencies
 
 The program is developed on Linux/WSL with Python 3.10.
 
 - **Required:** `numpy`, `scipy`, `pandas`, `PyQt5`, `pyvista`, `pyvistaqt`, `vtk`, `matplotlib`, `pillow`
+- **For MP4 export:** `imageio-ffmpeg`, which ships its own ffmpeg (GIF export works without it). The standalone bundles include it.
 - **To build the C++ extensions:** `pybind11`, plus a C++17 compiler with OpenMP (for example `g++`)
 - **To run the tests:** `pytest`
 
@@ -52,7 +77,7 @@ python3 -m pip install -r requirements.txt
 
 ## Building the C++ extensions (optional)
 
-The C++ extensions speed up overlap integrals, grid evaluation and localization. Without them the program falls back to slower Python code.
+The C++ extensions speed up overlap integrals, grid evaluation, localization and the electrostatic potential. Without them the program falls back to slower Python code.
 
 ```bash
 sudo apt install build-essential   # Ubuntu: installs the compiler

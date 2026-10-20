@@ -482,6 +482,7 @@ def compute_spin_density_cube_data(
             "origin": origin,
             "atom_info": atom_info,
             "bohr_const": bohr_const,
+            "iso_weight": "density",
         }
 
     return {

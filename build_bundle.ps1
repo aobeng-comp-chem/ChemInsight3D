@@ -90,12 +90,12 @@ Invoke-Checked $VenvPython (@(
     (Join-Path $Stage "ChemInsight3D.py")
 ))
 
-Write-Host "==> Checking the C++ extensions load inside the bundle"
+Write-Host "==> Checking the C++ extensions and ffmpeg load inside the bundle"
 # A windowed app prints nothing, so the result is read from its exit code.
 $Exe = Join-Path $Bundle "ChemInsight3D.exe"
 $Check = Start-Process -FilePath $Exe -ArgumentList "--self-check" -Wait -PassThru
-if ($Check.ExitCode -ne 0) { throw "Self-check failed: a C++ extension did not load (exit $($Check.ExitCode))." }
-Write-Host "    All C++ extensions load."
+if ($Check.ExitCode -ne 0) { throw "Self-check failed: a C++ extension or ffmpeg did not load (exit $($Check.ExitCode))." }
+Write-Host "    All C++ extensions and ffmpeg load."
 
 if ($Zip) {
     Write-Host "==> Creating zip"

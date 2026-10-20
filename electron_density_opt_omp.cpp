@@ -332,6 +332,124 @@ py::tuple occupied_density(
 }
 
 
+// ── Electrostatic potential of Hermite charge distributions ─────────────────
+//
+// esp.py folds the density matrix into Hermite Gaussian distributions
+// (McMurchie-Davidson); here their potential is summed at every point:
+//
+//     V(C) = sum_k (2 pi / p_k) sum_{t+u+v<=L} H_k[t,u,v] R_tuv(p_k, P_k - C)
+//
+// with R from the Boys function F_n. One call handles distributions of one
+// order L (each row of H is a dense (L+1)^3 block).
+
+namespace {
+
+constexpr double ESP_PI = 3.14159265358979323846;
+
+// F_n(T) for n = 0..nmax into F.
+inline void boys_array(int nmax, double T, double* F) {
+    if (T < 1e-12) {
+        for (int n = 0; n <= nmax; ++n) F[n] = 1.0 / (2 * n + 1) - T / (2 * n + 3);
+        return;
+    }
+    const double eT = std::exp(-T);
+    if (T > 35.0) {
+        // Upward recursion is stable for large T.
+        F[0] = 0.5 * std::sqrt(ESP_PI / T) * std::erf(std::sqrt(T));
+        for (int n = 0; n < nmax; ++n) F[n + 1] = ((2 * n + 1) * F[n] - eT) / (2.0 * T);
+        return;
+    }
+    // Series for F_nmax, then downward recursion.
+    double term = 1.0 / (2 * nmax + 1), sum = term;
+    for (int i = 1; i < 300; ++i) {
+        term *= 2.0 * T / (2 * nmax + 2 * i + 1);
+        sum += term;
+        if (term < 1e-17 * sum) break;
+    }
+    F[nmax] = eT * sum;
+    for (int n = nmax - 1; n >= 0; --n) F[n] = (2.0 * T * F[n + 1] + eT) / (2 * n + 1);
+}
+
+}  // namespace
+
+
+py::array_t<double> hermite_potential(
+    int L,
+    py::array_t<double, py::array::c_style | py::array::forcecast> p_arr,       // (M,)
+    py::array_t<double, py::array::c_style | py::array::forcecast> centre_arr,  // (M, 3)
+    py::array_t<double, py::array::c_style | py::array::forcecast> h_arr,       // (M, (L+1)^3)
+    py::array_t<double, py::array::c_style | py::array::forcecast> points       // (N, 3)
+) {
+    if (L < 0 || L > 16) throw std::invalid_argument("L must be 0..16");
+    const int L1 = L + 1;
+    const py::ssize_t block = static_cast<py::ssize_t>(L1) * L1 * L1;
+    auto p = p_arr.unchecked<1>();
+    auto ctr = centre_arr.unchecked<2>();
+    auto h = h_arr.unchecked<2>();
+    auto pts = points.unchecked<2>();
+    const py::ssize_t M = p.shape(0), N = pts.shape(0);
+    if (ctr.shape(0) != M || h.shape(0) != M || h.shape(1) != block)
+        throw std::invalid_argument("p, centre and H disagree in size");
+
+    py::array_t<double> result(N);
+    auto res = result.mutable_unchecked<1>();
+
+    // The (L+1)^3 term list t+u+v <= L, in the order the recursion fills it.
+    std::vector<int> tt, uu, vv;
+    for (int s = 0; s <= L; ++s)
+        for (int t = 0; t <= s; ++t)
+            for (int u = 0; u <= s - t; ++u) { tt.push_back(t); uu.push_back(u); vv.push_back(s - t - u); }
+
+    {
+        py::gil_scoped_release release;
+        #pragma omp parallel
+        {
+            std::vector<double> R(static_cast<size_t>(L1) * block), F(L1);
+            auto idx = [&](int n, int t, int u, int v) {
+                return ((static_cast<size_t>(n) * L1 + t) * L1 + u) * L1 + v;
+            };
+            #pragma omp for schedule(dynamic, 16)
+            for (py::ssize_t ip = 0; ip < N; ++ip) {
+                const double cx = pts(ip, 0), cy = pts(ip, 1), cz = pts(ip, 2);
+                double total = 0.0;
+                for (py::ssize_t k = 0; k < M; ++k) {
+                    const double pk = p(k);
+                    const double x = ctr(k, 0) - cx, y = ctr(k, 1) - cy, z = ctr(k, 2) - cz;
+                    boys_array(L, pk * (x * x + y * y + z * z), F.data());
+                    double f = 1.0;
+                    for (int n = 0; n <= L; ++n) { R[idx(n, 0, 0, 0)] = f * F[n]; f *= -2.0 * pk; }
+                    for (size_t q = 1; q < tt.size(); ++q) {
+                        const int t = tt[q], u = uu[q], v = vv[q];
+                        for (int n = 0; n <= L - (t + u + v); ++n) {
+                            double val;
+                            if (t > 0) {
+                                val = x * R[idx(n + 1, t - 1, u, v)];
+                                if (t > 1) val += (t - 1) * R[idx(n + 1, t - 2, u, v)];
+                            } else if (u > 0) {
+                                val = y * R[idx(n + 1, t, u - 1, v)];
+                                if (u > 1) val += (u - 1) * R[idx(n + 1, t, u - 2, v)];
+                            } else {
+                                val = z * R[idx(n + 1, t, u, v - 1)];
+                                if (v > 1) val += (v - 1) * R[idx(n + 1, t, u, v - 2)];
+                            }
+                            R[idx(n, t, u, v)] = val;
+                        }
+                    }
+                    double acc = 0.0;
+                    for (size_t q = 0; q < tt.size(); ++q) {
+                        const int t = tt[q], u = uu[q], v = vv[q];
+                        acc += h(k, (static_cast<py::ssize_t>(t) * L1 + u) * L1 + v) * R[idx(0, t, u, v)];
+                    }
+                    total += (2.0 * ESP_PI / pk) * acc;
+                }
+                res(ip) = total;
+            }
+        }
+    }
+    return result;
+}
+
+
 PYBIND11_MODULE(electron_density_opt_omp, m) {
     m.def("electron_density", &electron_density,
           py::arg("data"),
@@ -349,6 +467,15 @@ PYBIND11_MODULE(electron_density_opt_omp, m) {
           py::arg("beta_occ"),
           "Alpha/beta electron density grids from occupied-orbital "
           "coefficient matrices, without forming the density matrix.");
+
+    m.def("hermite_potential", &hermite_potential,
+          py::arg("L"),
+          py::arg("p"),
+          py::arg("centre"),
+          py::arg("h"),
+          py::arg("points"),
+          "Electrostatic potential at points of Hermite Gaussian charge "
+          "distributions of order L (see esp.py).");
 }
 
 

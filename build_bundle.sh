@@ -64,7 +64,7 @@ rm -rf "$DIST/ChemInsight3D"
     --exclude-module pytest \
     "$STAGE/ChemInsight3D.py"
 
-echo "==> Checking the C++ extensions load inside the bundle"
+echo "==> Checking the C++ extensions and ffmpeg load inside the bundle"
 "$DIST/ChemInsight3D/ChemInsight3D" --self-check
 
 echo
