@@ -4,7 +4,7 @@ The Appearance panel and the state it edits.
 AppearanceMixin is one part of MultiCubeVisualizer (ChemInsight3D.py),
 which inherits it; its methods use the viewer's state through self.
 """
-import appearance
+from rendering import appearance as appearance
 from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QComboBox, QSlider, QCheckBox, QPushButton,
     QLabel, QButtonGroup, QFrame, QGridLayout, QScrollArea, QToolButton,
@@ -12,8 +12,8 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtCore import Qt, QTimer, QSignalBlocker
 from PyQt5.QtGui import QColor, QPixmap, QPainter, QIcon
-from viewer_common import APPEARANCE_DEBOUNCE_MS
-import mesh_rendering
+from .common import APPEARANCE_DEBOUNCE_MS
+from rendering import mesh as mesh_rendering
 
 
 class AppearanceMixin:

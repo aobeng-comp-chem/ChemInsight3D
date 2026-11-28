@@ -16,7 +16,7 @@ import matplotlib.lines as mlines
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.backends.backend_qt5agg import NavigationToolbar2QT as NavigationToolbar
-import contour_plot
+from rendering import contour as contour_plot
 import grid_utils
 from elements import ELEMENT_DATA
 from ui_common import _SyncedTableWidget

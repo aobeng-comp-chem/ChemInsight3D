@@ -8,11 +8,11 @@ import numpy as np
 import os
 import json
 from path_utils import default_dir as _default_dir, remember_dir as _remember_dir
-import camera_utils
-import appearance
+from rendering import camera as camera_utils
+from rendering import appearance as appearance
 import cube_store
-import rendering_style
-import isosurface_fraction
+from rendering import style as rendering_style
+from analysis import isosurface_fraction as isosurface_fraction
 from PyQt5.QtWidgets import QFileDialog, QListWidgetItem, QMessageBox
 from PyQt5.QtGui import QColor, QBrush
 

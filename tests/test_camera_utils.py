@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 import vtk
 
-import camera_utils as cu
+from rendering import camera as cu
 
 
 def make_camera(position=(1.0, 2.0, 30.0), focal=(0.5, -1.0, 0.0),

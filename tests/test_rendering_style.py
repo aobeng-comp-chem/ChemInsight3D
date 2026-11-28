@@ -6,7 +6,7 @@ from dataclasses import replace
 
 import numpy as np
 
-import rendering_style as rs
+from rendering import style as rs
 
 
 class DefaultPresetTests(unittest.TestCase):

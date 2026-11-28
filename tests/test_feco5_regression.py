@@ -24,7 +24,7 @@ from itertools import combinations
 
 import numpy as np
 
-import density_analysis
+from analysis import density as density_analysis
 import localization_io
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

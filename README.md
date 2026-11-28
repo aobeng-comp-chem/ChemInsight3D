@@ -21,24 +21,25 @@ Do not extract the Linux archive with a Windows tool (Explorer, 7-Zip, WinRAR), 
 
 | Module | Purpose |
 |---|---|
-| `ChemInsight3D.py` | Viewer application (PyQt5 + PyVista) and program entry point |
-| `orbital_pickers.py` | Orbital-picker dialogs for the three source formats and the threads that compute their cubes |
-| `scientific_analysis.py`, `scientific_analysis_dialog.py` | Quantitative analysis calculations and six analysis tabs |
-| `analysis_dialogs.py` | 2D contour, radial density and basis/coefficient table windows |
-| `contour_plot.py` | Contour levels (±base·2ⁿ or linear), slice choice and metal/ligand bond sticks for the 2D contour window |
+| `ChemInsight3D.py` | Application state and program entry point |
+| `viewer/` | PyQt5/PyVista interface: scene, camera, appearance, lighting, measurements, analysis, files, exports, sessions and panels |
+| `dialogs/orbitals.py` | Orbital-picker dialogs for the three source formats and the threads that compute their cubes |
+| `analysis/quantitative.py`, `dialogs/scientific.py` | Quantitative analysis calculations and six analysis tabs |
+| `dialogs/analysis.py` | 2D contour, radial density and basis/coefficient table windows |
+| `rendering/contour.py` | Contour levels (±base·2ⁿ or linear), slice choice and metal/ligand bond sticks for the 2D contour window |
 | `source_details.py` | Orbital metadata attached to computed cubes, and population analysis |
 | `ui_common.py`, `elements.py` | Shared Qt helpers; element symbols, radii and colours |
 | `fchk_read.py`, `read_molden.py`, `nbo_read.py` | File readers. All three return the same basis, geometry and orbital data structures |
 | `localization_io.py` | Pipek–Mezey localization, Fock matrices and occupations |
 | `localization_methods.py` | Boys localization and the dipole integrals it needs |
-| `density_analysis.py` | Total, alpha, beta and spin density grids |
-| `bond_orders.py`, `bond_order_dialog.py` | Bond indices (the definitions of nbotools): Mayer, Wiberg and Nalewajski–Mrozek in the AO basis, in NAOs built from the density, and for NBO sources in NBO's NAO, NHO, PNAO and PNHO bases |
-| `nao.py` | Natural atomic orbitals from the density and overlap (Reed–Weinstock–Weinhold procedure), so fchk and Molden sources get an NAO basis |
-| `esp.py` | Electrostatic potential (McMurchie–Davidson integrals; the C++ extension evaluates them) |
-| `nci.py` | Non-covalent interaction (NCI) surfaces from a density cube |
-| `energy_levels.py`, `energy_diagram_dialog.py` | Orbital energy diagram and density of states |
-| `isosurface_fraction.py` | The share of the orbital or density the isosurface encloses |
-| `animation_export.py`, `model_export.py` | MP4/GIF animations; glTF, OBJ, PLY and STL models |
+| `analysis/density.py` | Total, alpha, beta and spin density grids |
+| `analysis/bond_orders.py`, `dialogs/bond_orders.py` | Bond indices (the definitions of nbotools): Mayer, Wiberg and Nalewajski–Mrozek in the AO basis, in NAOs built from the density, and for NBO sources in NBO's NAO, NHO, PNAO and PNHO bases |
+| `analysis/nao.py` | Natural atomic orbitals from the density and overlap (Reed–Weinstock–Weinhold procedure), so fchk and Molden sources get an NAO basis |
+| `analysis/esp.py` | Electrostatic potential (McMurchie–Davidson integrals; the C++ extension evaluates them) |
+| `analysis/nci.py` | Non-covalent interaction (NCI) surfaces from a density cube |
+| `analysis/energy_levels.py`, `dialogs/energy_diagram.py` | Orbital energy diagram and density of states |
+| `analysis/isosurface_fraction.py` | The share of the orbital or density the isosurface encloses |
+| `exports/animation.py`, `exports/model.py` | MP4/GIF animations; glTF, OBJ, PLY and STL models |
 | `grid_utils.py` | Builds cube grids and evaluates orbitals on them |
 | `overlap_matrix.py` | AO overlap matrix |
 | `angular_funct.py`, `bas_dict.py` | Angular parts of spherical Gaussian basis functions |
@@ -49,6 +50,41 @@ Do not extract the Linux archive with a Windows tool (Explorer, 7-Zip, WinRAR), 
 | `tests/` | Test suite |
 
 For a detailed release-versus-current capability comparison, see [FUNCTIONALITIES.md](FUNCTIONALITIES.md).
+
+Related modules are grouped by responsibility. Scientific readers, localization,
+storage and native-extension wrappers remain at the root in this step.
+
+| Package | Responsibility |
+|---|---|
+| `viewer/` | Main-window workflows and scene interaction |
+| `analysis/` | Density, ESP, NCI, populations, bond indices and quantitative calculations |
+| `dialogs/` | Orbital pickers and analysis result windows |
+| `rendering/` | Appearance, materials, camera and contour/mesh helpers |
+| `exports/` | Offscreen images, animations and 3D model writers |
+
+The viewer interface modules are grouped in a Python package:
+
+```text
+ChemInsight3D.py          Application entry point
+viewer/
+    __init__.py
+    scene.py             Geometry, surfaces and scene updates
+    camera.py            View orientation and framing
+    appearance.py        Appearance controls
+    lighting.py          Lighting controls
+    measure.py           Atom selection and measurements
+    analysis.py          Analysis workflows
+    source_analysis.py   Populations and bond-index workflows
+    files.py             Input and cube saving
+    export.py            Images, animations and models
+    sessions.py          Session persistence
+    panels.py            Toolbar and side panels
+    common.py            Shared viewer geometry helpers/constants
+```
+
+Run the application from the project root as before. The source readers, basis definitions and
+native-extension wrappers retain their existing locations; basis ordering is unchanged. Both
+bundle builders stage all five packages alongside the entry point.
 
 ## Quantitative analysis
 

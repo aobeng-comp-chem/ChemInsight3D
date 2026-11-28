@@ -12,7 +12,7 @@ if SKIP_REASON is None:
     import pyvista as pv
     from PyQt5.QtWidgets import QWidget
 
-    import rendering_style as rs
+    from rendering import style as rs
 
 DEFAULT, GLOSSY = "Default", "Glossy"
 
@@ -353,7 +353,7 @@ class LobeOrientationTests(unittest.TestCase):
 @unittest.skipIf(SKIP_REASON is not None, SKIP_REASON or "")
 class FullSizeExportTests(unittest.TestCase):
     def setUp(self):
-        import offscreen_export
+        from exports import offscreen as offscreen_export
         self.oe = offscreen_export
         self.v = make_viewer([make_cube(width=4.0)])
         self.addCleanup(self.v.plotter.close)

@@ -46,13 +46,13 @@ RYDBERG_WEIGHT_FLOOR = 1e-8
 
 
 def _l_of(comp):
-    from bond_orders import _L_OF
+    from analysis.bond_orders import _L_OF
     return _L_OF[str(comp)[0].lower()]
 
 
 def minimal_counts(z, core_electrons=0):
     """{l: number of NMB subshells} of an atom: its free-atom occupied subshells above the core."""
-    from bond_orders import atom_configuration, core_subshells
+    from analysis.bond_orders import atom_configuration, core_subshells
     alpha, beta = atom_configuration(z)
     occupied = {shell for conf in (alpha, beta) for shell, occ in conf.items() if occ > 0}
     counts = {}
@@ -73,7 +73,7 @@ def core_counts(z, core_electrons=0):
     that lies below the valence shell after a transition series (Ga-Kr:
     3d; In-Xe: 4d; Hf-Hg: 4f; Tl-Rn: 4f and 5d).
     """
-    from bond_orders import atom_configuration, core_subshells
+    from analysis.bond_orders import atom_configuration, core_subshells
     z = int(z)
     gas = max((g for g in _NOBLE_GASES if g < z), default=0)
     shells = set()

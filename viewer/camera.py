@@ -7,7 +7,7 @@ which inherits it; its methods use the viewer's state through self.
 import numpy as np
 import math
 from contextlib import contextmanager
-import camera_utils
+from rendering import camera as camera_utils
 from PyQt5.QtWidgets import QVBoxLayout, QPushButton, QLabel, QGridLayout
 
 

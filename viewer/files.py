@@ -19,7 +19,7 @@ from PyQt5.QtCore import Qt, QThread, pyqtSignal
 from PyQt5.QtGui import QColor, QBrush
 from ui_common import _DialogCenterFilter
 from source_details import _recognize_source_type, _source_type_label
-from orbital_pickers import (
+from dialogs.orbitals import (
     _FchkOrbitalPickerDialog, _KeyFilePickerDialog, _MoldenOrbitalPickerDialog,
     _OrbitalPickerDialog
 )

@@ -1,11 +1,11 @@
 """
 Constants and geometry helpers shared by the parts of the viewer
-(ChemInsight3D.py and its viewer_*.py mixins).
+(ChemInsight3D.py and its viewer/ mixins).
 """
 import numpy as np
 import pyvista as pv
 import vtk
-import appearance
+from rendering import appearance as appearance
 
 
 # ── Constants ─────────────────────────────────────────────────────────────────

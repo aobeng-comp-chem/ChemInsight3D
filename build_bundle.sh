@@ -35,6 +35,10 @@ echo "==> Staging sources"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
 cp ./*.py ./*.cpp "$STAGE/"
+for package in viewer analysis dialogs rendering exports; do
+    mkdir -p "$STAGE/$package"
+    cp "$package/"*.py "$STAGE/$package/"
+done
 
 echo "==> Compiling portable C++ extensions"
 # Portable build (no -march=native) so the bundle runs on other CPUs.

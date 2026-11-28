@@ -14,7 +14,7 @@ import numpy as np
 from scipy.integrate import quad
 from scipy.special import erf
 
-import esp
+from analysis import esp as esp
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WATER_TRIPLET_47 = os.path.join(ROOT, "test_files", "open", "water-b3lpy-def2tzvp-nbo.47")
@@ -64,7 +64,7 @@ class NativeTests(unittest.TestCase):
     def test_native_matches_numpy(self):
         if esp._native() is None:
             self.skipTest("C++ extension without hermite_potential")
-        import bond_orders as bo
+        from analysis import bond_orders as bo
         pa, pb, _s, basis, _ai = bo.density_matrices(FECO5_MOLDEN)
         d = esp.hermite_distributions(basis, pa + pb)
         pts = np.random.default_rng(0).uniform(-8, 8, size=(15, 3))
@@ -76,7 +76,7 @@ class NativeTests(unittest.TestCase):
 class WaterTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        import bond_orders as bo
+        from analysis import bond_orders as bo
         cls.pa, cls.pb, cls.s, cls.basis, cls.atom_info = bo.density_matrices(WATER_TRIPLET_47)
         cls.dists = esp.hermite_distributions(cls.basis, cls.pa + cls.pb)
 
@@ -95,7 +95,7 @@ class WaterTests(unittest.TestCase):
             self.assertAlmostEqual((r2 * g2 - r1 * g1) / (r2 - r1), mu @ direction, delta=2e-3)
 
     def test_electronic_potential_matches_grid_integration(self):
-        import density_analysis as da
+        from analysis import density as da
         ax = np.linspace(-8, 8, 201)
         h = ax[1] - ax[0]
         g = np.stack(np.meshgrid(ax, ax, ax, indexing="ij"), -1).reshape(-1, 3)

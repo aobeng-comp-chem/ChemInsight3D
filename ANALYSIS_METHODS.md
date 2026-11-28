@@ -9,7 +9,7 @@ viewer sessions. Analysis colours and selection highlights are temporary.
 
 ## Implementation provenance and basis ordering
 
-`scientific_analysis.py` and `scientific_analysis_dialog.py` were independently
+`analysis/quantitative.py` and `dialogs/scientific.py` were independently
 written for ChemInsight3D. No source code from another scientific program was
 consulted, copied, translated, or ported to implement these additions. They use
 this project's existing readers and numerical routines, plus the existing

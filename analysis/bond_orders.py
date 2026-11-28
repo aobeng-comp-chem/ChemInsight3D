@@ -430,7 +430,7 @@ def source_core_electrons(path, p, overlap, basis, atom_info):
         except Exception:
             pass
         if core is None:
-            import nao as _nao
+            from analysis import nao as _nao
             z = [int(round(float(a[0]))) for a in atom_info]
             core = _nao.detect_core_electrons(p, overlap, basis, z)
         return core
@@ -705,7 +705,7 @@ def compute_bond_orders(path, key_path=None, basis_path=None):
         orthonormal = False
     elif basis_path == COMPUTED_NAO:
         # Built here from the total density (nao.py), the same for both spins.
-        import nao as _nao
+        from analysis import nao as _nao
         kind, label = "NAOs", COMPUTED_NAO_LABEL
         z = [int(round(float(a[0]))) for a in atom_info]
         t_alpha, atoms_of, _ = _nao.natural_atomic_orbitals(

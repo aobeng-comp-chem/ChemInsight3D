@@ -3,7 +3,7 @@ that compute their cubes, and the localization, density and energy-diagram
 tools they open."""
 import os
 import time
-import energy_diagram_dialog
+from dialogs import energy_diagram as energy_diagram_dialog
 from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QComboBox, QSlider, QCheckBox, QPushButton,
     QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QRadioButton,
@@ -377,7 +377,7 @@ class _SpinDensityComputeThread(QThread):
 
     def run(self):
         try:
-            import density_analysis as _da
+            from analysis import density as _da
             from scipy.constants import physical_constants
             bohr_const = physical_constants['Bohr radius'][0] * 1e10
 
@@ -394,7 +394,7 @@ class _SpinDensityComputeThread(QThread):
                 density_type=types,
             )
             if want_esp:
-                import esp as _esp
+                from analysis import esp as _esp
                 self.progress.emit("Computing the electrostatic potential…")
                 pot = _esp.esp_cube_data(self.path, grid_quality=self.grid_quality,
                                          ext_dist=self.ext_dist, bohr_const=bohr_const)

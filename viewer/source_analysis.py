@@ -7,15 +7,15 @@ which inherits it; its methods use the viewer's state through self.
 import numpy as np
 import vtk
 import os
-import bond_order_dialog
-import isosurface_fraction
+from dialogs import bond_orders as bond_order_dialog
+from analysis import isosurface_fraction as isosurface_fraction
 from PyQt5.QtWidgets import (
     QVBoxLayout, QComboBox, QLabel, QMessageBox, QDialog, QDialogButtonBox,
     QProgressDialog
 )
 from PyQt5.QtCore import Qt, QSignalBlocker
 from source_details import _PopulationAnalysisThread
-from analysis_dialogs import SourceDetailsDialog
+from dialogs.analysis import SourceDetailsDialog
 
 
 class SourceAnalysisMixin:

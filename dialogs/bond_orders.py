@@ -15,7 +15,7 @@ from PyQt5.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDoubl
                              QHBoxLayout, QHeaderView, QLabel, QPushButton, QTableWidget,
                              QTableWidgetItem, QTabWidget, QVBoxLayout)
 
-import bond_orders
+from analysis import bond_orders as bond_orders
 
 BASIS_NOTES = {
     "AO": "AO basis: Mayer indices from the AO overlap.",

@@ -13,8 +13,8 @@ import unittest
 
 import numpy as np
 
-import bond_orders as bo
-import nao
+from analysis import bond_orders as bo
+from analysis import nao as nao
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CFOUR = os.path.join(ROOT, "test_files", "closed-shell", "cfour", "MOLDEN")

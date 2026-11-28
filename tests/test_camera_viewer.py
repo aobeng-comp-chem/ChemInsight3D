@@ -15,7 +15,7 @@ from viewer_harness import SKIP_REASON, make_cube, make_viewer
 if SKIP_REASON is None:
     import pyvista as pv
 
-    import camera_utils as cu
+    from rendering import camera as cu
     import ChemInsight3D as ci
 
 

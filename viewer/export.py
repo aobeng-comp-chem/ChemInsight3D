@@ -9,10 +9,10 @@ import pyvista as pv
 import os
 from path_utils import default_dir as _default_dir, remember_dir as _remember_dir
 from contextlib import contextmanager
-import camera_utils
-import offscreen_export
-import animation_export
-import model_export
+from rendering import camera as camera_utils
+from exports import offscreen as offscreen_export
+from exports import animation as animation_export
+from exports import model as model_export
 from PyQt5.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QComboBox, QCheckBox, QPushButton, QLabel, QLineEdit,
     QFileDialog, QMessageBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QGridLayout

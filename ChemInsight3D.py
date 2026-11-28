@@ -1,25 +1,25 @@
 import pyvista as pv
 import os
-import appearance
+from rendering import appearance as appearance
 import cube_store
-import rendering_style
-import offscreen_export
+from rendering import style as rendering_style
+from exports import offscreen as offscreen_export
 import ui_theme
 from PyQt5.QtWidgets import QApplication, QMainWindow, QWidget, QVBoxLayout, QMessageBox
 from PyQt5.QtCore import QEvent, QObject, QTimer
 import sys
 from pyvistaqt import QtInteractor
-from viewer_scene import SceneMixin
-from viewer_camera import CameraMixin
-from viewer_appearance import AppearanceMixin
-from viewer_lighting import LightingMixin
-from viewer_measure import MeasureMixin
-from viewer_analysis import AnalysisMixin
-from viewer_source_analysis import SourceAnalysisMixin
-from viewer_export import ExportMixin
-from viewer_files import FilesMixin
-from viewer_sessions import SessionMixin
-from viewer_panels import PanelsMixin
+from viewer.scene import SceneMixin
+from viewer.camera import CameraMixin
+from viewer.appearance import AppearanceMixin
+from viewer.lighting import LightingMixin
+from viewer.measure import MeasureMixin
+from viewer.analysis import AnalysisMixin
+from viewer.source_analysis import SourceAnalysisMixin
+from viewer.export import ExportMixin
+from viewer.files import FilesMixin
+from viewer.sessions import SessionMixin
+from viewer.panels import PanelsMixin
 # Code moved out of this file into the modules below. Names this file does
 # not use itself are still imported here, so ChemInsight3D.<name> keeps
 # working for the tests and for scripts.
@@ -31,14 +31,14 @@ from source_details import (
     _population_report_text, _recognize_source_type, _source_type_label,
     _transform_to_key_basis
 )
-from orbital_pickers import (
+from dialogs.orbitals import (
     ESP_SURFACE_ISOVALUE, _FchkOrbitalPickerDialog, _KeyFilePickerDialog,
     _LocalizeOptionsDialog, _LocalizeThread, _LocalizedCubesThread,
     _LocalizedOrbitalPickerDialog, _MoldenOrbitalPickerDialog, _SpinDensityComputeThread,
     _open_energy_diagram
 )
-from analysis_dialogs import ContourViewerDialog, RadialDensityDialog, SourceDetailsDialog
-from viewer_common import (
+from dialogs.analysis import ContourViewerDialog, RadialDensityDialog, SourceDetailsDialog
+from viewer.common import (
     APPEARANCE_DEBOUNCE_MS, ATOM_SPHERE_RESOLUTION, BOND_TUBE_SIDES,
     GRID_LINES_PER_AXIS, LABEL_MARGIN_PX, LOBE_NEG_COLOR, LOBE_POS_COLOR,
     MESH_LINE_COLOR, MESH_LINE_OPACITY, MESH_LINE_WIDTH, _hex_to_rgb255,
@@ -68,19 +68,19 @@ class MultiCubeVisualizer(SceneMixin, CameraMixin, AppearanceMixin,
                           SessionMixin, PanelsMixin):
     """
     The ChemInsight3D window: a 3D view of a list of cubes with panels
-    around it. Its parts live in the viewer_*.py modules, one mixin each:
+    around it. Its parts live in the viewer/ package modules, one mixin each:
 
-        viewer_scene.py              SceneMixin
-        viewer_camera.py             CameraMixin
-        viewer_appearance.py         AppearanceMixin
-        viewer_lighting.py           LightingMixin
-        viewer_measure.py            MeasureMixin
-        viewer_analysis.py           AnalysisMixin
-        viewer_source_analysis.py    SourceAnalysisMixin
-        viewer_export.py             ExportMixin
-        viewer_files.py              FilesMixin
-        viewer_sessions.py           SessionMixin
-        viewer_panels.py             PanelsMixin
+        viewer/scene.py              SceneMixin
+        viewer/camera.py             CameraMixin
+        viewer/appearance.py         AppearanceMixin
+        viewer/lighting.py           LightingMixin
+        viewer/measure.py            MeasureMixin
+        viewer/analysis.py           AnalysisMixin
+        viewer/source_analysis.py    SourceAnalysisMixin
+        viewer/export.py             ExportMixin
+        viewer/files.py              FilesMixin
+        viewer/sessions.py           SessionMixin
+        viewer/panels.py             PanelsMixin
 
     This class holds the state they share (__init__) and builds the window
     (visualize).

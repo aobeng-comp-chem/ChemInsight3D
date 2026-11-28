@@ -8,7 +8,7 @@ import unittest
 
 import numpy as np
 
-import nci
+from analysis import nci as nci
 
 
 def gaussian_density(centres, alpha=0.5, n=81, half=6.0, height=0.04):

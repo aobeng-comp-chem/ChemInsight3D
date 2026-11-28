@@ -26,7 +26,7 @@ Several advanced tools are **intentionally hidden pending extensive testing**. T
 | Source-information side panel | Metadata, basis/coefficient tables, Bond Orders | Encloses as selector; Colour Surface by Cube button |
 | Appearance | Mesh overlay toggle and Mesh line width slider | None |
 
-Hidden tools are documented below as implementation inventory, not as currently available menu workflows. They have not been deleted. Their current visibility is controlled by `HIDDEN_ANALYSIS_ACTIONS` in `viewer_analysis.py` and explicit widget visibility calls in `orbital_pickers.py` and `viewer_panels.py`. Re-enabling them requires a code change and appropriate validation; there is no user-facing experimental-feature switch.
+Hidden tools are documented below as implementation inventory, not as currently available menu workflows. They have not been deleted. Their current visibility is controlled by `HIDDEN_ANALYSIS_ACTIONS` in `viewer/analysis.py` and explicit widget visibility calls in `dialogs/orbitals.py` and `viewer/panels.py`. Re-enabling them requires a code change and appropriate validation; there is no user-facing experimental-feature switch.
 
 ## 2. Comparison matrix
 
@@ -429,31 +429,57 @@ This documentation task changes no application logic, numerical routines or basi
 - GUI output requires working Qt/OpenGL. MP4 requires ffmpeg; optional extensions need compatible builds.
 - Current-source availability is not release-binary availability; rebuild the bundle to distribute changes.
 
-The focused review on 27 November 2026 passed **88 tests and 16 subtests** covering appearance, mesh width/session handling, hidden menu entries, startup and bond labels. These checks do not replace extensive scientific validation of the hidden tools. No application tests were rerun for this documentation-only update.
+### Latest regression validation
 
-The previous CLI implementation check passed 27 startup tests and live FCHK/Molden/NBO startup checks. Its broader run encountered a Qt theme-switching crash and four render-reference failures. This is historical context, not a new runtime test for this document or a certification of all current functionality.
+The complete suite passed after the package reorganization: **445 tests and
+162 subtests**, with **no exclusions**, using `python -m pytest -q`.
+
+Additional checks passed:
+
+- Live FCHK, Molden and NBO basis/key startup: each showed the main window and
+  loaded its orbital picker (204 orbitals in each regression fixture).
+- Fresh bundle-style source staging: all five packages import, CLI help runs,
+  and the staged native-extension/ffmpeg self-check succeeds.
+- All three native extensions and ffmpeg load in the development environment.
+- Reader files, basis definitions and grid-evaluation routines remain unchanged.
+
+The four historical render-reference failures were caused by fixtures inheriting
+the viewer's white background while their reference images use black. The
+fixture now explicitly chooses black, reproducing all four references exactly;
+reference images and comparison tolerances were not changed. The previous Qt
+theme crash did not recur in the complete verbose or quiet validation runs.
+This does not certify every possible driver or GUI environment.
+
+These are regression results for the current source tree. Full Windows/Linux
+standalone binaries were not rebuilt in this validation; their source staging
+was checked. Hidden tools remain hidden pending extensive scientific validation.
 
 Existing tests cover startup dispatch, readers and Fe(CO)5 regressions, localization, populations/NAOs/bond indices, density/ESP/NCI, quantitative analysis, rendering/appearance/camera/lighting, mesh continuity, exports, sessions and cube storage.
 
 ## 14. Implementation map
 
+Application code is grouped into `viewer/`, `analysis/`, `dialogs/`,
+`rendering/` and `exports/`. Readers, localization, storage and native-extension
+wrappers retain their root locations in this step.
+
 | Area | Main current sources |
 |---|---|
+| Viewer package | `viewer/` groups the twelve interface modules; the launch command and scientific source ordering are unchanged. |
 | Startup/application | [ChemInsight3D.py](ChemInsight3D.py) |
-| Import/save and orbital selection | [viewer_files.py](viewer_files.py), [orbital_pickers.py](orbital_pickers.py) |
+| Import/save and orbital selection | [viewer/files.py](viewer/files.py), [dialogs/orbitals.py](dialogs/orbitals.py) |
 | Readers | [fchk_read.py](fchk_read.py), [read_molden.py](read_molden.py), [nbo_read.py](nbo_read.py) |
-| Geometry and surface grid | [viewer_scene.py](viewer_scene.py), [viewer_common.py](viewer_common.py), [mesh_rendering.py](mesh_rendering.py) |
-| Appearance/lighting/camera | [viewer_appearance.py](viewer_appearance.py), [viewer_lighting.py](viewer_lighting.py), [rendering_style.py](rendering_style.py), [viewer_camera.py](viewer_camera.py) |
-| Measurements | [viewer_measure.py](viewer_measure.py) |
-| Metadata/source analysis | [source_details.py](source_details.py), [viewer_source_analysis.py](viewer_source_analysis.py) |
-| Localization/density | [localization_io.py](localization_io.py), [localization_methods.py](localization_methods.py), [density_analysis.py](density_analysis.py) |
-| Established analysis windows | [viewer_analysis.py](viewer_analysis.py), [analysis_dialogs.py](analysis_dialogs.py), [contour_plot.py](contour_plot.py) |
-| Six quantitative tools | [scientific_analysis.py](scientific_analysis.py), [scientific_analysis_dialog.py](scientific_analysis_dialog.py) |
-| Bond indices/NAOs | [bond_orders.py](bond_orders.py), [bond_order_dialog.py](bond_order_dialog.py), [nao.py](nao.py) |
-| ESP/NCI/enclosure | [esp.py](esp.py), [nci.py](nci.py), [isosurface_fraction.py](isosurface_fraction.py) |
-| Orbital energy diagrams | [energy_levels.py](energy_levels.py), [energy_diagram_dialog.py](energy_diagram_dialog.py) |
-| Exports | [viewer_export.py](viewer_export.py), [offscreen_export.py](offscreen_export.py), [animation_export.py](animation_export.py), [model_export.py](model_export.py) |
-| Persistence/cache | [viewer_sessions.py](viewer_sessions.py), [cube_store.py](cube_store.py), [source_cache.py](source_cache.py) |
+| Geometry and surface grid | [viewer/scene.py](viewer/scene.py), [viewer/common.py](viewer/common.py), [rendering/mesh.py](rendering/mesh.py) |
+| Appearance/lighting/camera | [viewer/appearance.py](viewer/appearance.py), [viewer/lighting.py](viewer/lighting.py), [rendering/style.py](rendering/style.py), [viewer/camera.py](viewer/camera.py) |
+| Measurements | [viewer/measure.py](viewer/measure.py) |
+| Metadata/source analysis | [source_details.py](source_details.py), [viewer/source_analysis.py](viewer/source_analysis.py) |
+| Localization/density | [localization_io.py](localization_io.py), [localization_methods.py](localization_methods.py), [analysis/density.py](analysis/density.py) |
+| Established analysis windows | [viewer/analysis.py](viewer/analysis.py), [dialogs/analysis.py](dialogs/analysis.py), [rendering/contour.py](rendering/contour.py) |
+| Six quantitative tools | [analysis/quantitative.py](analysis/quantitative.py), [dialogs/scientific.py](dialogs/scientific.py) |
+| Bond indices/NAOs | [analysis/bond_orders.py](analysis/bond_orders.py), [dialogs/bond_orders.py](dialogs/bond_orders.py), [analysis/nao.py](analysis/nao.py) |
+| ESP/NCI/enclosure | [analysis/esp.py](analysis/esp.py), [analysis/nci.py](analysis/nci.py), [analysis/isosurface_fraction.py](analysis/isosurface_fraction.py) |
+| Orbital energy diagrams | [analysis/energy_levels.py](analysis/energy_levels.py), [dialogs/energy_diagram.py](dialogs/energy_diagram.py) |
+| Exports | [viewer/export.py](viewer/export.py), [exports/offscreen.py](exports/offscreen.py), [exports/animation.py](exports/animation.py), [exports/model.py](exports/model.py) |
+| Persistence/cache | [viewer/sessions.py](viewer/sessions.py), [cube_store.py](cube_store.py), [source_cache.py](source_cache.py) |
 | Build/distribution | [build_native_extensions.py](build_native_extensions.py), [build_bundle.sh](build_bundle.sh), [build_bundle.ps1](build_bundle.ps1) |
 
 For each new release: update snapshot references; verify Added/Expanded rows against the new tag; check bundled dependencies and output formats; record fresh validation results. Keep proposed features separate from implemented functionality.

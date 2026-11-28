@@ -15,7 +15,7 @@ from PyQt5.QtCore import Qt, QTimer
 from PyQt5.QtWidgets import (QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QHBoxLayout,
                              QLabel, QSpinBox, QVBoxLayout)
 
-import energy_levels as el
+from analysis import energy_levels as el
 
 BG = "#1e1e2e"
 PANEL = "#181825"

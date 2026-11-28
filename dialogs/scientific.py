@@ -12,7 +12,7 @@ from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg, NavigationTool
 from matplotlib.widgets import RectangleSelector
 from matplotlib import colormaps
 from elements import ELEMENT_DATA
-import scientific_analysis as sa
+from analysis import quantitative as sa
 from path_utils import default_dir, remember_dir
 
 

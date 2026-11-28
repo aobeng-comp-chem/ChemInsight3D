@@ -19,7 +19,7 @@ def wait(dialog):
 
 
 def dialog_with_cubes():
-    from scientific_analysis_dialog import ScientificAnalysisDialog
+    from dialogs.scientific import ScientificAnalysisDialog
     c = h.make_cube(n=24)
     density = dict(c,data=c["data"]**2*.02,iso_weight="density")
     v=h.make_viewer([density,dict(density,data=density["data"]*.7),dict(c,iso_weight="orbital")])
@@ -53,7 +53,7 @@ def test_cube_workflows_and_full_nci_selection(tmp_path):
         assert len(d._nci_selected)==len(d._nci_result["indices"])
         assert "analysis-selected-points" in v.plotter.actors
         path=tmp_path/"nci.csv"
-        with mock.patch("scientific_analysis_dialog.QFileDialog.getSaveFileName",return_value=(str(path),"CSV")):
+        with mock.patch("dialogs.scientific.QFileDialog.getSaveFileName",return_value=(str(path),"CSV")):
             d.export_nci();wait(d)
         assert len(path.read_text().splitlines())==len(d._nci_selected)+1
         d.add_nci_surfaces()
@@ -70,7 +70,7 @@ def test_cube_workflows_and_full_nci_selection(tmp_path):
 
 @pytest.mark.skipif(not os.path.isfile(SOURCE),reason="Source fixture unavailable")
 def test_fragment_charge_matching_and_colours(tmp_path):
-    from scientific_analysis_dialog import ScientificAnalysisDialog
+    from dialogs.scientific import ScientificAnalysisDialog
     from PyQt5.QtWidgets import QApplication
     v=h.make_viewer([h.feco5_homo_cube()])
     d=ScientificAnalysisDialog(v);d.errors=[];d._error=lambda message:d.errors.append(message)
@@ -90,12 +90,12 @@ def test_fragment_charge_matching_and_colours(tmp_path):
         d.compute_matching();wait(d)
         assert all(row[2]==pytest.approx(1) for row in d.pages[3].rows)
         path=tmp_path/"fragments.csv"
-        with mock.patch("scientific_analysis_dialog.QFileDialog.getSaveFileName",return_value=(str(path),"CSV")):
+        with mock.patch("dialogs.scientific.QFileDialog.getSaveFileName",return_value=(str(path),"CSV")):
             d.pages[0].export_csv()
         assert "Iron (%)" in path.read_text()
         image=tmp_path/"fragments_plot.png"
         before=d.pages[0].figure.get_size_inches().copy()
-        with mock.patch("scientific_analysis_dialog.QFileDialog.getSaveFileName",return_value=(str(image),"PNG")):
+        with mock.patch("dialogs.scientific.QFileDialog.getSaveFileName",return_value=(str(image),"PNG")):
             d.pages[0].export_plot()
         assert image.exists()
         np.testing.assert_allclose(d.pages[0].figure.get_size_inches(),before)

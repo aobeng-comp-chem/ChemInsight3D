@@ -16,8 +16,8 @@ render fails, and the caller falls back to tiling.
 
 from __future__ import annotations
 
-import camera_utils
-import rendering_style
+from rendering import camera as camera_utils
+from rendering import style as rendering_style
 
 # Largest image side rendered in one piece. Every current desktop GPU allows
 # at least 16384 x 16384 renderbuffers; above that, tiling is the only option.
@@ -38,7 +38,7 @@ def _copy_actor(actor, scale):
 
     copy = vtk.vtkActor()
     copy.SetMapper(mapper)
-    from mesh_rendering import copy_grid_shader
+    from rendering.mesh import copy_grid_shader
     copy_grid_shader(actor, copy, scale)
     polygon_factor, polygon_units = vtk.reference(0.0), vtk.reference(0.0)
     old_mapper.GetRelativeCoincidentTopologyPolygonOffsetParameters(polygon_factor, polygon_units)

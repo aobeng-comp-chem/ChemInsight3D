@@ -6,7 +6,7 @@ from unittest import mock
 
 import numpy as np
 
-import density_analysis
+from analysis import density as density_analysis
 import fchk_read
 import nbo_read
 import overlap_matrix

@@ -9,7 +9,7 @@ import pyvista as pv
 import vtk
 import math
 from PyQt5.QtWidgets import QVBoxLayout, QHBoxLayout, QPushButton, QLabel
-from viewer_common import ATOM_SPHERE_RESOLUTION
+from .common import ATOM_SPHERE_RESOLUTION
 
 
 class MeasureMixin:

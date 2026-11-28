@@ -5,7 +5,7 @@ import os
 from dataclasses import replace
 import numpy as np
 import pytest
-import scientific_analysis as sa
+from analysis import quantitative as sa
 
 
 def system():

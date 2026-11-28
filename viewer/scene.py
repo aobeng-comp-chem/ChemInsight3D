@@ -10,14 +10,14 @@ import vtk
 import os
 import math
 from itertools import combinations
-import camera_utils
-import appearance
+from rendering import camera as camera_utils
+from rendering import appearance as appearance
 import cube_store
-import mesh_rendering
-import isosurface_fraction
+from rendering import mesh as mesh_rendering
+from analysis import isosurface_fraction as isosurface_fraction
 from PyQt5.QtWidgets import QMessageBox
 from PyQt5.QtCore import QTimer, QSignalBlocker
-from viewer_common import (
+from .common import (
     GRID_LINES_PER_AXIS, LABEL_MARGIN_PX, MESH_LINE_COLOR, MESH_LINE_OPACITY,
     MESH_LINE_WIDTH, _hex_to_rgb255, _join_meshes, _sphere_mesh, _tube_mesh,
     is_open_surface, pad_grid_with_zeros, space_filling_radius

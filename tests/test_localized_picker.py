@@ -106,7 +106,7 @@ class PickerDialogTests(unittest.TestCase):
     def test_selection_tools(self):
         dlg = self.dialog()
         dlg.range_edit.setText("2-4, 7, x")
-        dlg._set_checked(__import__("orbital_pickers")._parse_index_ranges(dlg.range_edit.text()))
+        dlg._set_checked(__import__("dialogs.orbitals", fromlist=["_parse_index_ranges"])._parse_index_ranges(dlg.range_edit.text()))
         self.assertEqual(dlg.selected_numbers(), [2, 3, 4, 7])
         self.assertEqual(dlg.count_label.text(), f"4 of {len(dlg._checkboxes)} selected")
         self.assertTrue(dlg.compute_btn.isEnabled())

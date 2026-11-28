@@ -10,9 +10,9 @@ from viewer_harness import SKIP_REASON, WATER, make_cube, make_viewer, render
 if SKIP_REASON is None:
     from PyQt5.QtWidgets import QApplication, QMainWindow, QWidget
 
-    import appearance as ap
-    import camera_utils as cu
-    import rendering_style as rs
+    from rendering import appearance as ap
+    from rendering import camera as cu
+    from rendering import style as rs
 
 
 def session_dict(v):
@@ -364,7 +364,7 @@ class MeshOverlayTests(AppearanceTestCase):
     @staticmethod
     def grid_width(actor):
         import vtk
-        import mesh_rendering
+        from rendering import mesh as mesh_rendering
         width = vtk.reference(0.0)
         uniforms = actor.GetShaderProperty().GetFragmentCustomUniforms()
         assert uniforms.GetUniformf(mesh_rendering.WIDTH_UNIFORM, width)

@@ -16,7 +16,7 @@ import unittest
 
 import numpy as np
 
-import bond_orders as bo
+from analysis import bond_orders as bo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CFOUR = os.path.join(ROOT, "test_files", "closed-shell", "cfour", "MOLDEN")

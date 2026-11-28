@@ -27,14 +27,14 @@ def _project(points, plotter):
 def test_rear_curves_remain_visible_with_smoothing_and_depth_peeling():
     import pyvista as pv
     import ChemInsight3D as ci
-    import rendering_style as rs
+    from rendering import style as rs
     p = pv.Plotter(off_screen=True, window_size=(500, 500), lighting="none")
     try:
         sphere = pv.Sphere(theta_resolution=100, phi_resolution=100)
         original = sphere.points.copy()
         rear = ci.build_cartesian_grid_lines(sphere).clip(normal=(0, 0, 1), origin=(0, 0, -.15), invert=True)
         p.add_mesh(sphere, color=(.3, .6, .8), opacity=.55, lighting=False)
-        from mesh_rendering import apply_cartesian_grid
+        from rendering.mesh import apply_cartesian_grid
         rear_surface = sphere.clip(normal=(0, 0, 1), origin=(0, 0, -.15), invert=True)
         actor = p.add_mesh(rear_surface, color=ci.MESH_LINE_COLOR, opacity=ci.MESH_LINE_OPACITY,
                            line_width=ci.MESH_LINE_WIDTH, lighting=False)
@@ -73,8 +73,8 @@ def test_rear_curves_remain_visible_with_smoothing_and_depth_peeling():
 
 def test_export_copies_grid_shader_and_scales_width_without_mutating_source():
     import vtk
-    from mesh_rendering import apply_cartesian_grid, WIDTH_UNIFORM
-    from offscreen_export import _copy_actor
+    from rendering.mesh import apply_cartesian_grid, WIDTH_UNIFORM
+    from exports.offscreen import _copy_actor
     import pyvista as pv
     p = pv.Plotter(off_screen=True)
     try:

@@ -1,7 +1,7 @@
 """
 Image-regression tests for lighting and materials.
 
-Renders fixed scenes off-screen (800x600, fixed camera) and compares them with
+Renders fixed scenes off-screen (800x600, fixed camera, black background) and compares them with
 reference PNGs by mean absolute difference: fail above 1/255. References are
 only comparable on the machine setup that made them (see
 viewer_harness.environment_fingerprint); elsewhere the comparison is skipped.
@@ -38,6 +38,8 @@ def render_fixture(name, opacity):
         return None
     v = make_viewer([cube])
     try:
+        # References use black; do not inherit the interactive viewer default.
+        v.set_background("black")
         v.surface_opacity = opacity
         v.update_visualization()
         set_fixed_camera(v)

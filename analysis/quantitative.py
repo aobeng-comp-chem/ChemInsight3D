@@ -69,7 +69,7 @@ def _orbital_metadata(path, key_path):
 
 
 def _load_orbitals(path, spin, identity):
-    import bond_orders as bo
+    from analysis import bond_orders as bo
     from localization_io import get_localization_inputs, _recognize_source_type
     kind = _recognize_source_type(path)
     key = os.path.splitext(path)[0] + ".40" if kind == "nbo" else None
@@ -90,7 +90,7 @@ def _load_orbitals(path, spin, identity):
 
 def load_wavefunction(path, spin="alpha", need_orbitals=True):
     """Read through existing APIs, verifying identical AO row identities."""
-    import bond_orders as bo
+    from analysis import bond_orders as bo
     path = os.path.abspath(os.fspath(path))
     pa, pb, s, basis, atoms = bo.source_matrices(path)
     identity = basis_fingerprint(basis)
@@ -164,14 +164,14 @@ def _overlap_root(s):
 
 
 def _population_basis(wave, method):
-    import bond_orders as bo
+    from analysis import bond_orders as bo
     atoms = bo.ao_atoms(wave.basis, len(wave.atom_info))
     if method == "Mulliken":
         return None, atoms
     if method == "Lowdin":
         return _overlap_root(wave.overlap), atoms
     if method == "NAO":
-        import nao
+        from analysis import nao as nao
         z = [int(a[0]) for a in wave.atom_info]
         t, atom_ids, _ = nao.natural_atomic_orbitals(
             wave.alpha_density + wave.beta_density, wave.overlap, wave.basis, z, list(wave.core))
@@ -195,7 +195,7 @@ def orbital_atom_weights(wave, method="Lowdin", coefficients=None):
 def fragment_analysis(wave, fragments, method="Lowdin", coefficients=None,
                       energies=None, occupations=None, indices=None, fwhm_ev=0.4,
                       energy_window=None):
-    from energy_levels import density_of_states, HARTREE_TO
+    from analysis.energy_levels import density_of_states, HARTREE_TO
     c = wave.coefficients if coefficients is None else coefficients
     atom_weights = orbital_atom_weights(wave, method, c)
     names = list(fragments)
@@ -349,7 +349,7 @@ def orbital_matching(c_a, c_b, overlap, energies_a=None, degeneracy_tol=1e-4):
                for i, j in zip(ia, ib)]
     groups = []
     if energies_a is not None:
-        from energy_levels import degenerate_groups
+        from analysis.energy_levels import degenerate_groups
         paired = dict(zip(ia.tolist(), ib.tolist()))
         for group in degenerate_groups(energies_a, degeneracy_tol):
             target = [paired[i] for i in group if i in paired]
@@ -431,7 +431,7 @@ def compare_orbital_cubes(cube_a, cube_b, align=False):
 
 
 def nci_scatter(cube, rho_cutoff=0.05, s_max=2.0, max_points=60000):
-    import nci
+    from analysis import nci as nci
     spacing = [a[1] - a[0] for a in grid_axes(cube)]
     rho = np.asarray(cube["data"], dtype=float)
     if np.any(rho < -1e-10) or not np.all(np.isfinite(rho)):

@@ -239,7 +239,7 @@ def nuclear_potential(atom_info, points, bohr_const=0.529177249):
 
 def esp_at_points(path, points, key_path=None, use_native=True, bohr_const=0.529177249):
     """Total ESP (hartree/e) of a source file at points (bohr)."""
-    import bond_orders
+    from analysis import bond_orders as bond_orders
     p_alpha, p_beta, _overlap, basis, atom_info = bond_orders.density_matrices(path, key_path)
     dists = hermite_distributions(basis, p_alpha + p_beta)
     return (nuclear_potential(atom_info, points, bohr_const)
@@ -254,7 +254,7 @@ def esp_cube_data(path, grid_quality=75, ext_dist=4.0, bohr_const=0.529177249,
     axis: the ESP is smooth, and it is only used to colour a surface by
     interpolation. Returns a result dict in the viewer's cube format.
     """
-    import bond_orders
+    from analysis import bond_orders as bond_orders
     from grid_utils import build_uniform_grid
     p_alpha, p_beta, _overlap, basis, atom_info = bond_orders.density_matrices(path, key_path)
     coords_ang = np.array([a[1:] for a in atom_info], dtype=float)

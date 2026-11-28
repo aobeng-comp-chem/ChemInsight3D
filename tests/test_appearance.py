@@ -3,7 +3,7 @@ import json
 import unittest
 from dataclasses import replace
 
-import appearance as ap
+from rendering import appearance as ap
 
 
 class PaletteTests(unittest.TestCase):

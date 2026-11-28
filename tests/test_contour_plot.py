@@ -11,7 +11,7 @@ import unittest
 
 import numpy as np
 
-import contour_plot as cp
+from rendering import contour as cp
 from viewer_harness import BOHR, SKIP_REASON, make_cube, make_viewer
 
 # CeCl6-like octahedron in bohr: Ce at the centre, Cl on the axes
@@ -73,7 +73,7 @@ class MoleculeRuleTests(unittest.TestCase):
 @unittest.skipIf(SKIP_REASON is not None, SKIP_REASON or "")
 class ContourDialogTests(unittest.TestCase):
     def setUp(self):
-        from analysis_dialogs import ContourViewerDialog
+        from dialogs.analysis import ContourViewerDialog
         ligand = make_cube(atoms=CECL6, axis=0, width=8.0, n=41, half=10.0)
         metal = make_cube(atoms=CECL6, axis=2, width=3.0, n=41, half=10.0)
         self.v = make_viewer([ligand, metal])
@@ -131,7 +131,7 @@ class ContourDialogTests(unittest.TestCase):
         self.assertEqual(self.dlg._ax.get_title(), "")
 
     def test_auto_moves_to_the_slice_through_the_largest_values(self):
-        from analysis_dialogs import ContourViewerDialog
+        from dialogs.analysis import ContourViewerDialog
         shifted = make_cube(atoms=CECL6, axis=0, centre=(0.0, 3.0, 0.0), n=41, half=10.0)
         v = make_viewer([shifted])
         self.addCleanup(v.plotter.close)
@@ -142,7 +142,7 @@ class ContourDialogTests(unittest.TestCase):
                                3.0 * BOHR, delta=0.5 * 20.0 / 40 * BOHR)
 
     def test_other_cubes_are_cut_at_the_same_coordinate(self):
-        from analysis_dialogs import ContourViewerDialog
+        from dialogs.analysis import ContourViewerDialog
         a = make_cube(atoms=CECL6, n=41, half=10.0)
         far = dict(make_cube(atoms=CECL6, n=41, half=10.0))
         far["origin"] = np.asarray(far["origin"]) + np.array([0.0, 50.0, 0.0])
@@ -160,7 +160,7 @@ class ContourDialogTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, tmp, True)
         self.dlg._clean_chk.setChecked(True)
         self.dlg._transparent_chk.setChecked(True)
-        with mock.patch("analysis_dialogs.QMessageBox"):
+        with mock.patch("dialogs.analysis.QMessageBox"):
             for name, white in (("c.svg", True), ("c.png", False)):
                 self.dlg.save_to(os.path.join(tmp, name), white_bg=white)
         self.assertIn("<svg", open(os.path.join(tmp, "c.svg")).read(2000))

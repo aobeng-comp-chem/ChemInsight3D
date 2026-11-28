@@ -7,7 +7,7 @@ import unittest
 
 import numpy as np
 
-import energy_levels as el
+from analysis import energy_levels as el
 from viewer_harness import SKIP_REASON
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -76,7 +76,7 @@ class DiagramDialogTests(unittest.TestCase):
 
     def test_picker_selection_is_highlighted(self):
         from PyQt5.QtWidgets import QApplication
-        import energy_diagram_dialog as edd
+        from dialogs import energy_diagram as edd
         self.picker._select_occupied()
         QApplication.processEvents()
         self.dlg.redraw()

@@ -8,7 +8,7 @@ import unittest
 
 import numpy as np
 
-import isosurface_fraction as isf
+from analysis import isosurface_fraction as isf
 from viewer_harness import SKIP_REASON, make_cube, make_viewer
 
 

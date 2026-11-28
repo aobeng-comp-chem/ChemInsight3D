@@ -5,7 +5,7 @@ import unittest
 from viewer_harness import SKIP_REASON
 
 if SKIP_REASON is None:
-    import orbital_pickers as op
+    from dialogs import orbitals as op
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CFOUR = os.path.join(REPO, "test_files", "closed-shell", "cfour")

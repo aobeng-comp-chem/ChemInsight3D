@@ -59,6 +59,11 @@ if (Test-Path $Stage) { Remove-Item -Recurse -Force $Stage }
 New-Item -ItemType Directory -Force $Stage | Out-Null
 Copy-Item (Join-Path $Repo "*.py") $Stage
 Copy-Item (Join-Path $Repo "*.cpp") $Stage
+foreach ($Package in @("viewer", "analysis", "dialogs", "rendering", "exports")) {
+    $PackageStage = Join-Path $Stage $Package
+    New-Item -ItemType Directory -Force $PackageStage | Out-Null
+    Copy-Item (Join-Path $Repo "$Package\*.py") $PackageStage
+}
 
 Write-Host "==> Compiling C++ extensions with MSVC"
 Invoke-Checked $VenvPython @((Join-Path $Stage "build_native_extensions.py"))

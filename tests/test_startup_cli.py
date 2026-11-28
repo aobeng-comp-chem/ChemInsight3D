@@ -4,7 +4,7 @@ from unittest.mock import Mock
 
 import pytest
 import ChemInsight3D as ci
-import viewer_files
+from viewer import files as viewer_files
 
 
 @pytest.mark.parametrize("names,kind", [
@@ -101,7 +101,7 @@ def test_startup_import_error_is_reported_in_window(monkeypatch):
 def test_real_startup_picker_loads_orbitals(monkeypatch, relative, kind, key):
     # Keep parsing real; dismiss the modal dialog after checking its contents.
     from PyQt5.QtWidgets import QApplication
-    from orbital_pickers import _OrbitalPickerBase
+    from dialogs.orbitals import _OrbitalPickerBase
     import os
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     app = QApplication.instance() or QApplication([])

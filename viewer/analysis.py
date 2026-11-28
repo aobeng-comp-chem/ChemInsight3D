@@ -8,16 +8,16 @@ import numpy as np
 import pyvista as pv
 import os
 from path_utils import default_dir as _default_dir, remember_dir as _remember_dir
-import isosurface_fraction
+from analysis import isosurface_fraction as isosurface_fraction
 import grid_utils
-import nci
+from analysis import nci as nci
 from PyQt5.QtWidgets import (
     QApplication, QVBoxLayout, QHBoxLayout, QComboBox, QCheckBox, QPushButton,
     QLabel, QLineEdit, QFileDialog, QMessageBox, QGroupBox, QDialog,
     QDialogButtonBox, QDoubleSpinBox, QGridLayout
 )
 from PyQt5.QtCore import Qt
-from analysis_dialogs import ContourViewerDialog, RadialDensityDialog
+from dialogs.analysis import ContourViewerDialog, RadialDensityDialog
 
 
 class AnalysisMixin:
@@ -508,7 +508,7 @@ class AnalysisMixin:
             dlg.activateWindow()
 
     def open_scientific_analysis(self, tab=0):
-        from scientific_analysis_dialog import ScientificAnalysisDialog
+        from dialogs.scientific import ScientificAnalysisDialog
         dialog = getattr(self, '_scientific_analysis_dialog', None)
         if dialog is None:
             dialog = ScientificAnalysisDialog(self, tab)

@@ -13,7 +13,7 @@ from unittest import mock
 import numpy as np
 from PIL import Image
 
-import animation_export as ae
+from exports import animation as ae
 from viewer_harness import SKIP_REASON, make_cube, make_viewer
 
 
@@ -103,12 +103,12 @@ class ModelTests(TempDirCase):
                 {"name": "atoms", "mesh": pv.merge([red, blue]), "color": None}]
 
     def test_split_by_color(self):
-        import model_export as me
+        from exports import model as me
         pieces = me.split_by_color(self.parts()[1])
         self.assertEqual(sorted(p["color"] for p in pieces), [(0.0, 0.0, 1.0), (1.0, 0.0, 0.0)])
 
     def test_every_format(self):
-        import model_export as me
+        from exports import model as me
         import pyvista as pv
         for fmt in me.FORMATS:
             with self.subTest(fmt=fmt):
@@ -128,7 +128,7 @@ class ModelTests(TempDirCase):
         np.testing.assert_allclose(ply.bounds[1], 1.25, atol=1e-3)        # scaled by 0.5
 
     def test_empty_scene_and_bad_format(self):
-        import model_export as me
+        from exports import model as me
         with self.assertRaises(ValueError):
             me.export_model([], self.path("x.stl"))
         with self.assertRaises(ValueError):

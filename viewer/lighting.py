@@ -5,7 +5,7 @@ LightingMixin is one part of MultiCubeVisualizer (ChemInsight3D.py),
 which inherits it; its methods use the viewer's state through self.
 """
 import dataclasses
-import rendering_style
+from rendering import style as rendering_style
 from PyQt5.QtWidgets import (
     QVBoxLayout, QSlider, QCheckBox, QPushButton, QLabel, QButtonGroup,
     QRadioButton, QSpinBox, QDoubleSpinBox, QGridLayout
