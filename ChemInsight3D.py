@@ -6,7 +6,7 @@ import rendering_style
 import offscreen_export
 import ui_theme
 from PyQt5.QtWidgets import QApplication, QMainWindow, QWidget, QVBoxLayout, QMessageBox
-from PyQt5.QtCore import QEvent, QObject
+from PyQt5.QtCore import QEvent, QObject, QTimer
 import sys
 from pyvistaqt import QtInteractor
 from viewer_scene import SceneMixin
@@ -145,6 +145,7 @@ class MultiCubeVisualizer(SceneMixin, CameraMixin, AppearanceMixin,
         self.current_mol_theme = "Ball and Stick"
         self.surface_opacity   = 1.0
         self.show_wireframe    = True    # the mesh overlay on the lobes
+        self.mesh_line_width   = MESH_LINE_WIDTH   # mesh overlay line width (pixels)
         self.close_open_lobes  = False   # pad the grid so lobes cut by the box close
         self.open_lobes        = False   # last contour left a lobe cut open
         self.show_atom_labels  = False
@@ -222,7 +223,7 @@ class MultiCubeVisualizer(SceneMixin, CameraMixin, AppearanceMixin,
         self._bond_order_pending        = None   # the latest (path, basis) asked for
         self._bond_order_thread         = None
         self._bond_order_dialog         = None
-        self._bond_order_overlay        = None   # {'path', 'matrix'} while labels are on
+        self._bond_order_overlay        = None   # {'path', 'matrix', 'pairs'} while labels are on
         self.bond_order_actors          = []
         self._bond_label_pairs          = []     # (i, j) atoms of each bond-order label
         self._population_thread         = None
@@ -260,7 +261,7 @@ class MultiCubeVisualizer(SceneMixin, CameraMixin, AppearanceMixin,
         self.spf_slider                 = None
         self.spf_label                  = None
 
-    def visualize(self):
+    def visualize(self, startup_source=None):
         self.app = QApplication(sys.argv)
         self.app.setApplicationName("ChemInsight3D")
         self._dialog_center_filter = _DialogCenterFilter(self.app)
@@ -314,6 +315,9 @@ class MultiCubeVisualizer(SceneMixin, CameraMixin, AppearanceMixin,
         self.main_window.installEventFilter(self._quit_guard)
         self.app.aboutToQuit.connect(self._shutdown_store)
         self.main_window.show()
+        if startup_source is not None:
+            # The orbital picker needs the window and Qt event loop to exist.
+            QTimer.singleShot(0, lambda: self._load_startup_source(*startup_source))
         sys.exit(self.app.exec_())
 
 
@@ -353,19 +357,50 @@ def _self_check():
     return 0 if ok else 1
 
 
-if __name__ == "__main__":
+def _parse_startup_args(argv=None):
+    """Validate startup paths before creating the viewer or reading a cube."""
     import argparse
-    pv.global_theme.allow_empty_mesh = True
-    parser = argparse.ArgumentParser(prog="ChemInsight3D", description="Visualize Gaussian cube files")
-    parser.add_argument("cube_files", nargs='*',
-                        help="Optional .cube files to load on startup. "
-                             "More files can be dragged onto the window at any time.")
+
+    parser = argparse.ArgumentParser(
+        prog="ChemInsight3D", description="Visualize cubes or compute wavefunction grids")
+    parser.add_argument(
+        "files", nargs="*", metavar="FILE",
+        help="Cube file(s), one .fchk/.fck/.molden source, or an NBO .47/.31 "
+             "basis file followed optionally by its key file.")
     parser.add_argument("--self-check", action="store_true",
                         help="Report whether the C++ extensions load, then exit.")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    args.cube_files = []
+    args.startup_source = None
     if args.self_check:
-        sys.exit(_self_check())
-    valid = [f for f in args.cube_files if os.path.isfile(f)]
-    if args.cube_files and not valid:
-        print("No valid cube files found among the arguments provided.")
-    MultiCubeVisualizer(valid).visualize()
+        return args
+
+    paths = [os.path.abspath(path) for path in args.files]
+    for path in paths:
+        if not os.path.isfile(path):
+            parser.error(f"File not found: {path}")
+    kinds = [_recognize_source_type(path) for path in paths]
+    if all(kind == "cube" for kind in kinds):
+        args.cube_files = paths
+    elif len(paths) == 1 and kinds[0] in {"fchk", "molden", "nbo"}:
+        args.startup_source = (paths[0], kinds[0], None)
+    elif (len(paths) == 2 and kinds[0] == "nbo"
+          and (kinds[1] is None or os.path.splitext(paths[1])[1].lower() == ".31")):
+        args.startup_source = (paths[0], "nbo", paths[1])
+    else:
+        parser.error("Use cube file(s), one .fchk/.fck/.molden source, or "
+                     "an NBO .47/.31 basis file with an optional key file.")
+    return args
+
+
+def main(argv=None):
+    args = _parse_startup_args(argv)
+    if args.self_check:
+        return _self_check()
+    pv.global_theme.allow_empty_mesh = True
+    MultiCubeVisualizer(args.cube_files).visualize(startup_source=args.startup_source)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

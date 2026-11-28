@@ -56,3 +56,19 @@ def test_file_and_export_actions_dismiss_before_modal_callback(kind,method):
     finally:
         if window:window.close()
         v.main_window=None;v.plotter.close();v.cube_store.close()
+
+
+def test_hidden_analysis_actions_are_not_shown():
+    from PyQt5.QtWidgets import QPushButton
+    v=h.make_viewer([h.make_cube(n=16)])
+    window=None
+    try:
+        window,panel,anchor=setup_panel(v,v._build_analysis_content)
+        shown=[b.text() for b in panel.findChildren(QPushButton) if b.isVisible()]
+        assert shown==["Difference Density Map…",
+                       "Cube Operations…","2D Contour Viewer…","Radial Density Profile…"]
+        hidden={b.text() for b in panel.findChildren(QPushButton) if not b.isVisible()}
+        assert hidden==set(v.HIDDEN_ANALYSIS_ACTIONS)
+    finally:
+        if window:window.close()
+        v.main_window=None;v.plotter.close();v.cube_store.close()

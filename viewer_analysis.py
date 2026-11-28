@@ -520,6 +520,18 @@ class AnalysisMixin:
         dialog.raise_()
         dialog.activateWindow()
 
+    # Analysis menu entries that are hidden for now. Their code is kept; remove
+    # a label from this set to show its button again.
+    HIDDEN_ANALYSIS_ACTIONS = frozenset({
+        "Fragments / Projected DOS...",
+        "Atomic Charges / Spin...",
+        "Quantitative Density Analysis...",
+        "Orbital Matching...",
+        "NCI Scatter Plot...",
+        "Bond / Spherical Profiles...",
+        "NCI Analysis…",
+    })
+
     def _build_analysis_content(self, parent):
         lay = QVBoxLayout(parent); lay.setContentsMargins(14,12,14,14); lay.setSpacing(10)
         for lbl, tip, fn in [
@@ -540,3 +552,4 @@ class AnalysisMixin:
             btn.setMinimumHeight(32)
             btn.setStyleSheet("text-align:left;padding-left:8px;")
             self._connect_dropdown_action(btn, fn); lay.addWidget(btn)
+            btn.setVisible(lbl not in self.HIDDEN_ANALYSIS_ACTIONS)

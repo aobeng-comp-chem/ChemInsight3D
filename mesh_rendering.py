@@ -54,6 +54,12 @@ def apply_cartesian_grid(actor, bounds, n_lines=12, pixel_width=1.0):
     shader.AddFragmentShaderReplacement("//VTK::Light::Impl", True, code, False)
 
 
+def set_grid_width(actor, pixel_width):
+    """Change the grid line width of an overlay made by apply_cartesian_grid."""
+    actor.GetShaderProperty().GetFragmentCustomUniforms().SetUniformf(
+        WIDTH_UNIFORM, float(pixel_width))
+
+
 def copy_grid_shader(source, target, scale):
     """Copy replacements and the grid width into an independent export actor."""
     import vtk

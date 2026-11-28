@@ -485,6 +485,7 @@ class SourceAnalysisMixin:
         method = old.method if old is not None and old.method else "mayer"
         threshold = (old.threshold_spin.value() if old is not None
                      else bond_order_dialog.bond_orders.DEFAULT_THRESHOLD)
+        checked_only = old is not None and old.label_checked_only
         if old is not None:
             old.close()
         cube = self.cubes[self.current_cube_index]
@@ -494,9 +495,9 @@ class SourceAnalysisMixin:
         dlg = bond_order_dialog.BondOrderDialog(
             symbols, os.path.basename(path), bases=self._bond_order_bases(path),
             on_basis=lambda basis: self._request_bond_orders(path, basis),
-            on_overlay=lambda matrix, _method: self.set_bond_order_overlay(path, matrix),
+            on_overlay=lambda matrix, _method, pairs: self.set_bond_order_overlay(path, matrix, pairs),
             method=method, threshold=threshold, overlay_on=overlay_on,
-            parent=self.main_window)
+            label_checked_only=checked_only, parent=self.main_window)
         dlg.source_path = path
         self._bond_order_dialog = dlg
         dlg.show()
@@ -581,10 +582,14 @@ class SourceAnalysisMixin:
         else:
             dlg.set_result(self._bond_order_results[(path, basis)])
 
-    def set_bond_order_overlay(self, path, matrix):
-        """Label bonds with matrix (bond orders of the source at path), or None to stop."""
+    def set_bond_order_overlay(self, path, matrix, pairs=None):
+        """
+        Label bonds with matrix (bond orders of the source at path), or None to
+        stop. pairs: the 0-based atom pairs to label, or None for every drawn bond.
+        """
         self._bond_order_overlay = (None if matrix is None
-                                    else {"path": path, "matrix": matrix})
+                                    else {"path": path, "matrix": matrix,
+                                          "pairs": None if pairs is None else list(pairs)})
         for a in self.bond_order_actors:
             self.plotter.remove_actor(a)
         self.bond_order_actors = []
@@ -607,7 +612,10 @@ class SourceAnalysisMixin:
         return pairs
 
     def _add_bond_order_labels(self):
-        """Write each drawn bond's order at its midpoint, when the labels are on for this source."""
+        """
+        Write each bond's order at its midpoint, when the labels are on for this
+        source: every drawn bond, or only the pairs chosen in the window.
+        """
         overlay = self._bond_order_overlay
         if not overlay or not self.cubes or overlay["path"] != self._bond_order_source():
             return
@@ -616,13 +624,13 @@ class SourceAnalysisMixin:
         coords = np.asarray(cube['coordinates'], dtype=float).reshape(-1, 3)
         if len(coords) != matrix.shape[0]:
             return
+        pairs = overlay.get("pairs")
+        if pairs is None:
+            pairs = self._drawn_bond_pairs(cube)
         fg = self._label_color()
-        # A backing box in the opposite shade keeps the number readable over
-        # bonds, lobes and either background.
-        box = (0.08, 0.08, 0.10) if sum(fg) > 1.5 else (0.97, 0.97, 0.97)
         renderer = self.plotter.renderer
         self._bond_label_pairs = []
-        for i, j in self._drawn_bond_pairs(cube):
+        for i, j in pairs:
             actor = vtk.vtkBillboardTextActor3D()
             actor.SetInput(f"{matrix[i, j]:.2f}")
             actor.SetPosition(*((coords[i] + coords[j]) / 2))
@@ -631,8 +639,7 @@ class SourceAnalysisMixin:
             tp.SetFontSize(14)
             tp.SetBold(True)
             tp.SetColor(*fg)
-            tp.SetBackgroundColor(*box)
-            tp.SetBackgroundOpacity(0.75)
+            tp.SetBackgroundOpacity(0.0)
             tp.SetJustificationToCentered()
             tp.SetVerticalJustificationToBottom()
             renderer.AddActor(actor)

@@ -252,7 +252,8 @@ class PanelsMixin:
         self.metadata_label.setStyleSheet("font-family:monospace;font-size:7pt;color:#a6adc8;margin-top:4px;")
         iso_lay.addWidget(self.metadata_label)
         weight_row = QHBoxLayout()
-        weight_row.addWidget(QLabel("Encloses as:"))
+        weight_label = QLabel("Encloses as:")
+        weight_row.addWidget(weight_label)
         self.iso_weight_combo = QComboBox()
         for text, weight in (("Auto", None), ("Orbital (ψ²)", 'orbital'), ("Density (|ρ|)", 'density')):
             self.iso_weight_combo.addItem(text, weight)
@@ -264,6 +265,9 @@ class PanelsMixin:
                                                          self.iso_weight_combo.itemData(i)))
         weight_row.addWidget(self.iso_weight_combo, 1)
         iso_lay.addLayout(weight_row)
+        # Hidden for now; delete these two lines to show "Encloses as" again.
+        weight_label.setVisible(False)
+        self.iso_weight_combo.setVisible(False)
         self.source_details_btn = QPushButton("Show Basis / Coeff Tables")
         self.source_details_btn.setEnabled(False)
         self.source_details_btn.clicked.connect(self.show_source_details_dialog)
@@ -280,6 +284,7 @@ class PanelsMixin:
             "Colour this cube's isosurface by another cube's values on it, e.g. a "
             "density surface by electrostatic potential, or an NCI surface by sign(λ₂)ρ")
         self.surface_map_btn.clicked.connect(self.show_surface_map_dialog)
+        self.surface_map_btn.setVisible(False)   # hidden for now; delete this line to show it again
         iso_lay.addWidget(self.surface_map_btn)
         lay.addWidget(iso_frame)
 

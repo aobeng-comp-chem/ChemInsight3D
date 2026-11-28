@@ -361,6 +361,54 @@ class MeshOverlayTests(AppearanceTestCase):
         self.assertFalse(u.show_wireframe)
         self.assertFalse(self.w(u)["mesh"].isChecked())
 
+    @staticmethod
+    def grid_width(actor):
+        import vtk
+        import mesh_rendering
+        width = vtk.reference(0.0)
+        uniforms = actor.GetShaderProperty().GetFragmentCustomUniforms()
+        assert uniforms.GetUniformf(mesh_rendering.WIDTH_UNIFORM, width)
+        return float(width)
+
+    def test_width_slider_thickens_the_lines_without_rebuilding(self):
+        v = self.viewer()
+        self.assertEqual(self.w(v)["mesh_width_slider"].value(), 65)       # default 0.65 px
+        actors = (v.pos_wire_actor, v.neg_wire_actor)
+        with mock.patch.object(v, "_contour_lobes") as contour, \
+                mock.patch.object(v, "_rebuild_mesh_overlay") as rebuild:
+            self.w(v)["mesh_width_slider"].setValue(150)
+        contour.assert_not_called()
+        rebuild.assert_not_called()
+        self.assertEqual((v.pos_wire_actor, v.neg_wire_actor), actors)    # same actors
+        self.assertAlmostEqual(v.mesh_line_width, 1.5)
+        self.assertEqual(self.w(v)["mesh_width_value"].text(), "1.50 px")
+        for actor in actors:
+            self.assertAlmostEqual(self.grid_width(actor), 1.5, places=5)
+
+    def test_width_carries_over_to_a_new_overlay(self):
+        v = self.viewer()
+        v.update_mesh_line_width(40)
+        v.toggle_wireframe(False); v.toggle_wireframe(True)
+        self.assertAlmostEqual(self.grid_width(v.pos_wire_actor), 0.4, places=5)
+
+    def test_width_control_is_disabled_while_the_mesh_is_off(self):
+        v = self.viewer()
+        self.assertTrue(self.w(v)["mesh_width_slider"].isEnabled())
+        v.toggle_wireframe(False)
+        self.assertFalse(self.w(v)["mesh_width_slider"].isEnabled())
+
+    def test_width_round_trips_through_a_session_and_resets(self):
+        v = self.viewer()
+        v.update_mesh_line_width(220)
+        u = self.viewer()
+        u._apply_session_settings(session_dict(v))
+        u.switch_cube(0)                       # as _finish_session_load rebuilds the scene
+        self.assertAlmostEqual(u.mesh_line_width, 2.2)
+        self.assertEqual(self.w(u)["mesh_width_slider"].value(), 220)
+        self.assertAlmostEqual(self.grid_width(u.pos_wire_actor), 2.2, places=5)
+        u.reset_appearance_defaults()
+        self.assertAlmostEqual(u.mesh_line_width, ap.DEFAULT_MESH_LINE_WIDTH)
+
 
 class V1SizeTests(AppearanceTestCase):
     def test_ball_and_stick_atoms_and_bonds_have_the_v1_sizes(self):

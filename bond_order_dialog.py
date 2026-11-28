@@ -7,7 +7,8 @@ three methods. Each
 basis is computed once in a worker thread (bond_orders.py) and kept by the
 viewer, so switching back, or changing method or threshold, is instant.
 "Label bonds in 3D view" hands the shown matrix to the viewer, which writes
-each drawn bond's index next to it.
+the index next to every drawn bond, or only next to the bonds ticked in the
+table's 3D column ("Checked bonds"), which keeps large systems readable.
 """
 from PyQt5.QtCore import QThread, pyqtSignal, Qt
 from PyQt5.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDoubleSpinBox,
@@ -53,18 +54,25 @@ class BondOrderDialog(QDialog):
     bases       : [(label, basis_path or None for AO), ...]
     on_basis    : callable(basis_path) -- asks the viewer for that basis'
                   result, which comes back through set_result()
-    on_overlay  : callable(matrix or None, method) -- 3D labels on/off or changed
+    on_overlay  : callable(matrix or None, method, pairs) -- 3D labels on/off or
+                  changed; pairs is None for every drawn bond, else the checked
+                  [(i, j), ...] (0-based atoms)
     overlay_on  : whether the viewer is labelling bonds right now
+    checked     : 0-based atom pairs ticked for labelling
+    label_checked_only : start with "Checked bonds" chosen
     """
+
+    LABEL_COL = 0
 
     def __init__(self, symbols, source_name, bases=(("AO", None),), on_basis=None,
                  on_overlay=None, method="mayer", threshold=bond_orders.DEFAULT_THRESHOLD,
-                 overlay_on=False, parent=None):
+                 overlay_on=False, checked=(), label_checked_only=False, parent=None):
         super().__init__(parent)
         self.result = None
         self.symbols = symbols
         self.on_basis = on_basis
         self.on_overlay = on_overlay
+        self.checked = set(checked)
         self._wanted_method = method
         self.setWindowTitle(f"Bond Indices — {source_name}")
         self.resize(480, 580)
@@ -97,14 +105,18 @@ class BondOrderDialog(QDialog):
         lay.addLayout(top)
 
         tabs = QTabWidget()
-        self.bond_table = QTableWidget(0, 3)
-        self.bond_table.setHorizontalHeaderLabels(["Atom A", "Atom B", "Bond index"])
+        self.bond_table = QTableWidget(0, 4)
+        self.bond_table.setHorizontalHeaderLabels(["3D", "Atom A", "Atom B", "Bond index"])
+        self.bond_table.horizontalHeaderItem(self.LABEL_COL).setToolTip(
+            "Tick the bonds to label in the 3D view (with \"Checked bonds\")")
         self.total_table = QTableWidget(0, 2)
         self.total_table.setHorizontalHeaderLabels(["Atom", "Total (valence)"])
         for t in (self.bond_table, self.total_table):
             t.verticalHeader().setVisible(False)
             t.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
             t.setSortingEnabled(True)
+        self.bond_table.horizontalHeader().setSectionResizeMode(
+            self.LABEL_COL, QHeaderView.ResizeToContents)
         tabs.addTab(self.bond_table, "Bonds")
         tabs.addTab(self.total_table, "Atom totals")
         lay.addWidget(tabs)
@@ -119,6 +131,13 @@ class BondOrderDialog(QDialog):
         self.overlay_check.setChecked(overlay_on)
         self.overlay_check.setEnabled(on_overlay is not None)
         bottom.addWidget(self.overlay_check)
+        self.label_combo = QComboBox()
+        self.label_combo.addItem("All drawn bonds", False)
+        self.label_combo.addItem("Checked bonds", True)
+        self.label_combo.setCurrentIndex(1 if label_checked_only else 0)
+        self.label_combo.setToolTip("Which bonds get a label: every bond drawn, or only "
+                                    "those ticked in the 3D column of the Bonds table")
+        bottom.addWidget(self.label_combo)
         bottom.addStretch()
         self.copy_btn = QPushButton("Copy as Text")
         close_btn = QPushButton("Close")
@@ -130,6 +149,8 @@ class BondOrderDialog(QDialog):
         self.method_combo.currentIndexChanged.connect(self._refresh)
         self.threshold_spin.valueChanged.connect(self._refresh)
         self.overlay_check.toggled.connect(self._push_overlay)
+        self.label_combo.currentIndexChanged.connect(self._labels_changed)
+        self.bond_table.itemChanged.connect(self._check_changed)
         self.copy_btn.clicked.connect(self._copy)
         close_btn.clicked.connect(self.close)
         self.set_busy()
@@ -154,7 +175,7 @@ class BondOrderDialog(QDialog):
     def set_error(self, text):
         self.set_busy(f"Bond indices could not be computed in this basis:\n{text}")
         if self.overlay_check.isChecked() and self.on_overlay is not None:
-            self.on_overlay(None, None)
+            self.on_overlay(None, None, None)
 
     def set_result(self, result):
         """Show a compute_bond_orders result (for the basis now selected)."""
@@ -179,6 +200,18 @@ class BondOrderDialog(QDialog):
             return None
         return self.result["matrices"][self.method]
 
+    @property
+    def label_checked_only(self):
+        return bool(self.label_combo.currentData())
+
+    def label_pairs(self):
+        """None to label every drawn bond, else the checked pairs listed in the table (0-based)."""
+        if not self.label_checked_only:
+            return None
+        t = self.bond_table
+        pairs = (t.item(r, self.LABEL_COL).data(Qt.UserRole) for r in range(t.rowCount()))
+        return [p for p in pairs if p in self.checked]
+
     # ── display ──────────────────────────────────────────────────────────────
 
     def _basis_changed(self, _index):
@@ -193,15 +226,23 @@ class BondOrderDialog(QDialog):
     def _fill_tables(self, m):
         bonds = [] if m is None else bond_orders.bond_list(m, self.threshold_spin.value())
         t = self.bond_table
+        t.blockSignals(True)                         # no _check_changed while filling
         t.setSortingEnabled(False)
         t.setRowCount(len(bonds))
         for r, (i, j, order) in enumerate(bonds):
-            t.setItem(r, 0, _item(self._atom_name(i)))
-            t.setItem(r, 1, _item(self._atom_name(j)))
+            pair = (i - 1, j - 1)
+            check = QTableWidgetItem()
+            check.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled | Qt.ItemIsSelectable)
+            check.setCheckState(Qt.Checked if pair in self.checked else Qt.Unchecked)
+            check.setData(Qt.UserRole, pair)
+            t.setItem(r, self.LABEL_COL, check)
+            t.setItem(r, 1, _item(self._atom_name(i)))
+            t.setItem(r, 2, _item(self._atom_name(j)))
             val = _item(f"{order:.4f}", Qt.AlignRight)
             val.setData(Qt.UserRole, order)
-            t.setItem(r, 2, val)
+            t.setItem(r, 3, val)
         t.setSortingEnabled(True)
+        t.blockSignals(False)
 
         t = self.total_table
         t.setSortingEnabled(False)
@@ -217,11 +258,30 @@ class BondOrderDialog(QDialog):
         if m is not None and self.overlay_check.isChecked():
             self._push_overlay(True)
 
+    def _check_changed(self, item):
+        if item.column() != self.LABEL_COL:
+            return
+        pair = item.data(Qt.UserRole)
+        if item.checkState() == Qt.Checked:
+            self.checked.add(pair)
+            if not self.label_checked_only:
+                self.label_combo.setCurrentIndex(1)  # pushes the overlay itself
+                return
+        else:
+            self.checked.discard(pair)
+        if self.label_checked_only:
+            self._labels_changed()
+
+    def _labels_changed(self, _index=None):
+        if self.overlay_check.isChecked():
+            self._push_overlay(True)
+
     def _push_overlay(self, on):
         if self.on_overlay is None:
             return
         m = self.matrix()
-        self.on_overlay(m if on and m is not None else None, self.method)
+        on = on and m is not None
+        self.on_overlay(m if on else None, self.method, self.label_pairs() if on else None)
 
     def report_text(self):
         m = self.matrix()

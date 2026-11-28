@@ -1,7 +1,9 @@
 # Quantitative scientific analysis
 
-The six tools are available under the viewer's **Analysis** menu. Every plot
-can be saved as PNG, PDF, or SVG, and tables can be exported as CSV. Heavy
+The six tools remain implemented, but their entries in the viewer's **Analysis**
+menu are intentionally hidden pending extensive testing. The descriptions below
+record their methods; they are not currently exposed as normal menu workflows.
+Every plot can be saved as PNG, PDF, or SVG, and tables can be exported as CSV. Heavy
 calculations run in a background thread. Fragment definitions are saved with
 viewer sessions. Analysis colours and selection highlights are temporary.
 

@@ -13,6 +13,7 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtCore import Qt, QTimer, QSignalBlocker
 from PyQt5.QtGui import QColor, QPixmap, QPainter, QIcon
 from viewer_common import APPEARANCE_DEBOUNCE_MS
+import mesh_rendering
 
 
 class AppearanceMixin:
@@ -38,7 +39,7 @@ class AppearanceMixin:
             positive_rgb=tuple(self.lobe_pos_color), negative_rgb=tuple(self.lobe_neg_color),
             surface_opacity=self.surface_opacity, background=self.background_color,
             close_open_lobes=self.close_open_lobes, show_mesh=self.show_wireframe,
-            show_atom_labels=self.show_atom_labels)
+            show_atom_labels=self.show_atom_labels, mesh_line_width=self.mesh_line_width)
 
     def _apply_appearance_settings(self, settings, rebuild=True):
         """
@@ -57,6 +58,7 @@ class AppearanceMixin:
         self.surface_opacity = s.surface_opacity
         self.close_open_lobes = s.close_open_lobes
         self.show_wireframe = s.show_mesh
+        self.mesh_line_width = s.mesh_line_width
         self.show_atom_labels = s.show_atom_labels
         self.background_color = s.background
         if rebuild and self.plotter is not None:
@@ -110,6 +112,10 @@ class AppearanceMixin:
         w['opacity_slider'].setValue(int(round(self.surface_opacity * 100)))
         w['opacity_value'].setText(f"{self.surface_opacity * 100:.0f} %")
         w['mesh'].setChecked(self.show_wireframe)
+        w['mesh_width_slider'].setValue(int(round(self.mesh_line_width * 100)))
+        w['mesh_width_value'].setText(f"{self.mesh_line_width:.2f} px")
+        for part in (w['mesh_width_label'], w['mesh_width_slider'], w['mesh_width_value']):
+            part.setEnabled(self.show_wireframe)
         w['close_lobes'].setChecked(self.close_open_lobes)
         for color, button in w['background'].items():
             button.setChecked(color == self.background_color)
@@ -297,6 +303,17 @@ class AppearanceMixin:
         self._sync_appearance_widgets()
         self._update_title(); self.plotter.render()
 
+    def update_mesh_line_width(self, slider_value):
+        """Thicker or thinner mesh lines; the overlay is not rebuilt."""
+        lo, hi = appearance.MESH_LINE_WIDTH_RANGE
+        self.mesh_line_width = min(max(slider_value / 100.0, lo), hi)
+        if self._appearance_widgets:
+            self._appearance_widgets['mesh_width_value'].setText(f"{self.mesh_line_width:.2f} px")
+        for actor in (self.pos_wire_actor, self.neg_wire_actor):
+            if actor is not None:
+                mesh_rendering.set_grid_width(actor, self.mesh_line_width)
+        self.plotter.render()
+
     def toggle_atom_labels(self, state):
         self.show_atom_labels = bool(state)
         for a in self.atom_label_actors:
@@ -426,6 +443,12 @@ class AppearanceMixin:
         w['mesh'].setToolTip("Grid lines on the lobes that show their shape")
         w['mesh'].toggled.connect(self.toggle_wireframe)
         lay.addWidget(w['mesh'])
+        grid = QGridLayout(); grid.setHorizontalSpacing(8)
+        w['mesh_width_label'], w['mesh_width_slider'], w['mesh_width_value'] = slider_row(
+            grid, 0, "Mesh line width", int(appearance.MESH_LINE_WIDTH_RANGE[0] * 100),
+            int(appearance.MESH_LINE_WIDTH_RANGE[1] * 100), self.update_mesh_line_width,
+            "Thickness of the mesh lines on the lobes, in pixels")
+        lay.addLayout(grid)
 
         advanced_btn = QToolButton()
         advanced_btn.setText("Advanced surface options")

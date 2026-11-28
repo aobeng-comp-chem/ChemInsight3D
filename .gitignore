@@ -100,8 +100,11 @@ test*/
 tests/__pycache__/
 tests/tmp_*.py
 .ruff_cache/
-.codex
-commit.sh
+# Local agent metadata and the personal commit helper
+.codex/
+.claude/
+/commit.sh
 pyproject.toml
 chemview-linux.tar.gz
-chatgpt_review/
+# Review screenshots, comparison renders and scratch experiments
+/chatgpt_review/

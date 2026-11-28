@@ -1171,7 +1171,7 @@ class SourceDetailsDialog(QDialog):
         monospace_cols = set(monospace_cols or [])
 
         table = QTableWidget(len(rows), len(columns))
-        table.setAlternatingRowColors(True)
+        table.setAlternatingRowColors(False)     # every row on the background colour
         table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         table.setSelectionBehavior(QAbstractItemView.SelectRows)
         table.setSelectionMode(QAbstractItemView.ExtendedSelection)
@@ -1305,7 +1305,7 @@ class SourceDetailsDialog(QDialog):
         *scrollbars* is used for both directions: the frozen half turns them
         off and lets the scrollable half drive.
         """
-        table.setAlternatingRowColors(True)
+        table.setAlternatingRowColors(False)     # every row on the background colour
         table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         table.setSelectionBehavior(QAbstractItemView.SelectRows)
         table.setSelectionMode(QAbstractItemView.ExtendedSelection)

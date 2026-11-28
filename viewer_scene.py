@@ -135,12 +135,13 @@ class SceneMixin:
         actor = self.plotter.add_mesh(
             pv.PolyData(mesh.points, faces=mesh.faces),
             color=MESH_LINE_COLOR,
-            line_width=MESH_LINE_WIDTH,
+            line_width=self.mesh_line_width,
             opacity=MESH_LINE_OPACITY,
             show_scalar_bar=False,
             lighting=False,
         )
-        mesh_rendering.apply_cartesian_grid(actor, bounds, GRID_LINES_PER_AXIS, MESH_LINE_WIDTH)
+        mesh_rendering.apply_cartesian_grid(actor, bounds, GRID_LINES_PER_AXIS,
+                                            self.mesh_line_width)
         actor.GetMapper().SetRelativeCoincidentTopologyPolygonOffsetParameters(0, -4)
         return actor
 

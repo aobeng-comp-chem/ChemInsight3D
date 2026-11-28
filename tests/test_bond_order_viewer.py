@@ -2,7 +2,7 @@
 Bond indices in the viewer: the button follows the cube's source file, the
 window shows the computed matrix in the chosen basis (AO, or an NBO basis
 for NBO sources), and "Label bonds in 3D view" writes one label per drawn
-bond that survives a redraw.
+bond, or per bond ticked in the table, that survives a redraw.
 """
 import os
 import time
@@ -13,6 +13,7 @@ import numpy as np
 from viewer_harness import BOHR, FECO5_FCHK, SKIP_REASON, make_cube, make_viewer
 
 if SKIP_REASON is None:
+    from PyQt5.QtCore import Qt
     from PyQt5.QtWidgets import QApplication
 
 
@@ -55,7 +56,7 @@ class BondOrderViewerTests(unittest.TestCase):
 
     def test_dialog_lists_the_carbonyl_bonds(self):
         dlg = self.open_dialog()
-        orders = sorted(float(dlg.bond_table.item(r, 2).text())
+        orders = sorted(float(dlg.bond_table.item(r, 3).text())
                         for r in range(dlg.bond_table.rowCount()))
         self.assertEqual(sum(o > 2.0 for o in orders), 5)          # five C-O
         self.assertIn("Mayer bond indices, AO basis", dlg.report_text())
@@ -116,7 +117,27 @@ class BondOrderViewerTests(unittest.TestCase):
             lateral = (pos - mid) - np.dot(pos - mid, dop) * dop
             self.assertLess(np.linalg.norm(lateral), 1e-9)             # same spot on screen
             self.assertGreater(actor.GetDisplayOffset()[1], 0)         # lifted off the bond
-            self.assertGreater(actor.GetTextProperty().GetBackgroundOpacity(), 0)
+            self.assertEqual(actor.GetTextProperty().GetBackgroundOpacity(), 0)   # no box
+
+    def test_only_checked_bonds_are_labelled(self):
+        v = self.v
+        dlg = self.open_dialog()
+        dlg.overlay_check.setChecked(True)
+        self.assertEqual(len(v.bond_order_actors), 10)             # all drawn bonds
+        t = dlg.bond_table
+        rows = {t.item(r, dlg.LABEL_COL).data(Qt.UserRole): r for r in range(t.rowCount())}
+        t.item(rows[(1, 2)], dlg.LABEL_COL).setCheckState(Qt.Checked)
+        self.assertTrue(dlg.label_checked_only)                    # ticking switches mode
+        self.assertEqual(v._bond_label_pairs, [(1, 2)])
+        self.assertEqual(v.bond_order_actors[0].GetInput(), f"{dlg.matrix()[1, 2]:.2f}")
+        v.update_visualization()                                   # survives a redraw
+        self.assertEqual(v._bond_label_pairs, [(1, 2)])
+        dlg.threshold_spin.setValue(dlg.threshold_spin.value() + 0.01)
+        self.assertEqual(v._bond_label_pairs, [(1, 2)])            # ticks kept on refill
+        t.item(rows[(1, 2)], dlg.LABEL_COL).setCheckState(Qt.Unchecked)
+        self.assertEqual(v.bond_order_actors, [])
+        dlg.label_combo.setCurrentIndex(0)                         # back to all
+        self.assertEqual(len(v.bond_order_actors), 10)
 
 
 NBO_47 = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),

@@ -51,7 +51,7 @@ GRID_LINES_PER_AXIS = 12
 MESH_LINE_COLOR = (0.18, 0.18, 0.18)
 
 
-MESH_LINE_WIDTH = 0.65
+MESH_LINE_WIDTH = appearance.DEFAULT_MESH_LINE_WIDTH   # default; the viewer's mesh_line_width is live
 
 
 MESH_LINE_OPACITY = 0.60

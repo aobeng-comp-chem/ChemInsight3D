@@ -104,6 +104,17 @@ class SessionTests(unittest.TestCase):
             block = {"appearance": {"mesh_style": style}}
             self.assertIs(ap.appearance_from_session(block).show_mesh, shown)
 
+    def test_mesh_line_width_in_sessions(self):
+        self.assertEqual(ap.AppearanceSettings().mesh_line_width, 0.65)         # unchanged default
+        thick = replace(ap.AppearanceSettings(), mesh_line_width=1.8)
+        self.assertEqual(ap.appearance_from_session(self.session(thick)).mesh_line_width, 1.8)
+        # Sessions saved before the option existed keep the default width.
+        self.assertEqual(ap.appearance_from_session({"appearance": {}}).mesh_line_width, 0.65)
+        self.assertEqual(ap.appearance_from_session({"show_wireframe": True}).mesh_line_width, 0.65)
+        for bad, expected in ((99, 3.0), (0.0, 0.20), ("wide", 0.65), (True, 0.65)):
+            block = {"appearance": {"mesh_line_width": bad}}
+            self.assertEqual(ap.appearance_from_session(block).mesh_line_width, expected)
+
     def test_malformed_values_fall_back_or_clamp(self):
         state = {"appearance": {"representation": "cartoon", "atom_scale": 99, "bond_scale": "x",
                                 "positive_rgb": [2, -1, 0.5], "negative_rgb": "red",

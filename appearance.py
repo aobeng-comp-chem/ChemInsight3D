@@ -74,6 +74,8 @@ LEGACY_REPRESENTATIONS = {"Tubes": "Sticks"}
 
 SCALE_RANGE = (0.25, 3.0)       # atom and bond size multipliers (slider 25-300 %)
 OPACITY_RANGE = (0.10, 1.0)     # lobe opacity (slider 10-100 %)
+DEFAULT_MESH_LINE_WIDTH = 0.65  # mesh overlay line width in pixels
+MESH_LINE_WIDTH_RANGE = (0.20, 3.0)   # slider 20-300 (hundredths of a pixel)
 BACKGROUNDS = ("black", "white")
 
 
@@ -104,6 +106,7 @@ class AppearanceSettings:
     close_open_lobes: bool = False
     show_mesh: bool = True                    # the mesh overlay on the lobes
     show_atom_labels: bool = False
+    mesh_line_width: float = DEFAULT_MESH_LINE_WIDTH
 
 
 def appearance_to_session(settings):
@@ -122,6 +125,7 @@ def appearance_to_session(settings):
         "close_open_lobes": d["close_open_lobes"],
         "show_mesh_overlay": d["show_mesh"],
         "show_atom_labels": d["show_atom_labels"],
+        "mesh_line_width": d["mesh_line_width"],
     }
 
 
@@ -180,6 +184,8 @@ def _from_block(block, base):
         close_open_lobes=_flag(block.get("close_open_lobes"), base.close_open_lobes),
         show_mesh=_show_mesh(block.get("show_mesh_overlay"), block.get("mesh_style"), base.show_mesh),
         show_atom_labels=_flag(block.get("show_atom_labels"), base.show_atom_labels),
+        mesh_line_width=_number(block.get("mesh_line_width"), base.mesh_line_width,
+                                *MESH_LINE_WIDTH_RANGE),
     )
 
 

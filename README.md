@@ -48,15 +48,20 @@ Do not extract the Linux archive with a Windows tool (Explorer, 7-Zip, WinRAR), 
 | `*.cpp`, `build_native_extensions.py` | Optional C++ extensions and their build script |
 | `tests/` | Test suite |
 
+For a detailed release-versus-current capability comparison, see [FUNCTIONALITIES.md](FUNCTIONALITIES.md).
+
 ## Quantitative analysis
 
-The **Analysis** menu includes fragment contributions and projected DOS;
-full-density Mulliken, Lowdin, and computed-NAO charges/spin populations;
-quantitative density differences and grid diagnostics; AO/grid orbital matching;
-an interactive NCI scatter plot linked to 3D regions; and atom-to-atom and
-spherically averaged radial profiles. Tables export to CSV and plots to
-PNG/PDF/SVG. See [analysis methods and provenance](ANALYSIS_METHODS.md) for
-formulas, units, limitations, and the basis-order preservation contract.
+The visible **Analysis** menu contains difference-density maps, cube operations,
+2D contours and axial radial profiles. Six additional quantitative tools and
+NCI Analysis remain implemented but are intentionally hidden pending extensive
+testing. The Energy Diagram, Encloses as selector and manual surface-mapping
+button are also hidden. Existing automated tests do not establish complete
+scientific validation of these tools.
+
+See [FUNCTIONALITIES.md](FUNCTIONALITIES.md) for the current visibility matrix,
+and [analysis methods and provenance](ANALYSIS_METHODS.md) for formulas, units,
+limitations and the basis-order preservation contract.
 
 ## Dependencies
 
@@ -134,11 +139,14 @@ The result is `%LOCALAPPDATA%\ChemInsight3D-build\dist\ChemInsight3D\ChemInsight
 ```bash
 python3 ChemInsight3D.py                 # open an empty window
 python3 ChemInsight3D.py a.cube b.cube   # open cube files at startup
+python3 ChemInsight3D.py mol.fchk        # choose Gaussian orbitals to compute
+python3 ChemInsight3D.py mol.molden      # choose Molden orbitals to compute
+python3 ChemInsight3D.py mol.47 mol.40   # choose NBO orbitals using this key file
 ```
 
-To compute orbitals from a wavefunction file, load the `.fchk`, `.molden` or `.47`/`.31` file from inside the program.
+Wavefunction arguments open the usual orbital picker after the window appears; choose the orbitals and grid settings there. `.fck` and `.31` basis files are also supported. With an NBO basis file alone, the program asks you to select a sibling key file. Quote paths containing spaces. You can also open these sources from inside the program.
 
-For NBO input, keep the key files next to the basis file with the same base name, for example `mol.47` with `mol.33` and `mol.40`.
+For automatic NBO key-file discovery, keep the key files next to the basis file with the same base name, for example `mol.47` with `mol.33` and `mol.40`.
 
 For Molden input, the file has to declare `[5D7F]` or `[9G]` if it uses spherical functions.
 

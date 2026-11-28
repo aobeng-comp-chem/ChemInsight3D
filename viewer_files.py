@@ -20,7 +20,8 @@ from PyQt5.QtGui import QColor, QBrush
 from ui_common import _DialogCenterFilter
 from source_details import _recognize_source_type, _source_type_label
 from orbital_pickers import (
-    _FchkOrbitalPickerDialog, _KeyFilePickerDialog, _MoldenOrbitalPickerDialog
+    _FchkOrbitalPickerDialog, _KeyFilePickerDialog, _MoldenOrbitalPickerDialog,
+    _OrbitalPickerDialog
 )
 
 
@@ -415,9 +416,11 @@ class FilesMixin:
             paths = [table.item(r, 0).toolTip() for r in range(table.rowCount())]
             self._load_source_files(paths)
 
-    def _open_source_picker(self, path, kind):
+    def _open_source_picker(self, path, kind, key_path=None):
         """Run the orbital picker that matches this source format."""
-        if kind == "nbo":
+        if kind == "nbo" and key_path is not None:
+            dlg = _OrbitalPickerDialog(path, key_path, self.main_window)
+        elif kind == "nbo":
             dlg = _KeyFilePickerDialog(path, self.main_window)
         elif kind == "fchk":
             dlg = _FchkOrbitalPickerDialog(path, self.main_window)
@@ -426,6 +429,15 @@ class FilesMixin:
         dlg.cubes_ready.connect(self._load_computed_cubes)
         _DialogCenterFilter.center(dlg)
         dlg.exec_()
+
+    def _load_startup_source(self, path, kind, key_path=None):
+        """Open command-line sources through the same readers as the GUI."""
+        try:
+            self._open_source_picker(path, kind, key_path)
+            self._remember_recent([path])
+        except Exception as exc:
+            QMessageBox.warning(self.main_window, "Load Error",
+                                f"Could not load:\n{path}\n\n{exc}")
 
     def _remember_recent(self, paths):
         """Push *paths* onto the recent list, newest first, capped at ten."""

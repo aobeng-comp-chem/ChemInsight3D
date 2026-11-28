@@ -1095,6 +1095,7 @@ class _OrbitalPickerBase(QDialog):
                                "click a level to select that orbital")
         diagram_btn.setEnabled(self.ene_alpha is not None and len(self.ene_alpha) > 0)
         diagram_btn.clicked.connect(lambda: _open_energy_diagram(self))
+        diagram_btn.setVisible(False)    # hidden for now; delete this line to show it again
         quick_row.addWidget(diagram_btn)
         quick_row.addStretch()
         orb_layout.addLayout(quick_row)
