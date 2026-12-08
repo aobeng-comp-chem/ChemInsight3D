@@ -354,6 +354,12 @@ def _self_check():
     print(f"{'ffmpeg (MP4 export)':26s} {'OK   ' + ffmpeg if ffmpeg else 'MISSING (GIF export only)'}")
     if getattr(sys, "frozen", False) and not ffmpeg:
         ok = False                       # a bundle must ship it
+
+    # Informational only: without these the view is still drawn, less smoothly
+    # (FXAA) or with approximate blending of translucent layers (depth peeling).
+    for label, works in (("FXAA (anti-aliasing)", rendering_style.fxaa_supported()),
+                         ("Depth peeling", rendering_style.depth_peeling_supported())):
+        print(f"{label:26s} {'ON' if works else 'OFF (this OpenGL driver draws it wrongly)'}")
     return 0 if ok else 1
 
 

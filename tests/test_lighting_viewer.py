@@ -222,6 +222,10 @@ class RenderStyleSessionTests(unittest.TestCase):
 class DepthPeelingTests(unittest.TestCase):
     VIEWS = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
 
+    def setUp(self):
+        if not rs.depth_peeling_supported():
+            self.skipTest("this OpenGL driver cannot depth-peel, so the app does not use it")
+
     def test_translucent_layers_composite_front_to_back_from_six_viewpoints(self):
         """A red 50 % plate nearer the camera than a blue 50 % plate must give
         (127, 0, 64) on black; VTK's default OIT gives about (96, 0, 96)."""
@@ -264,7 +268,7 @@ class DepthPeelingTests(unittest.TestCase):
             for color in reversed(colors):
                 expected = .05 * color + .95 * expected
             np.testing.assert_allclose(actual, expected * 255, atol=3)
-            self.assertTrue(p.renderer.GetUseFXAA())
+            self.assertEqual(bool(p.renderer.GetUseFXAA()), rs.fxaa_supported())
             self.assertTrue(p.renderer.GetLastRenderingUsedDepthPeeling())
         finally:
             p.close()

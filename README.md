@@ -203,6 +203,8 @@ For automatic NBO key-file discovery, keep the key files next to the basis file 
 
 For Molden input, the file has to declare `[5D7F]` or `[9G]` if it uses spherical functions.
 
+**Graphics drivers:** some OpenGL drivers draw two of VTK's rendering passes wrongly. With Mesa's software renderer (llvmpipe, used on PCs, VMs and remote sessions without GPU acceleration) FXAA anti-aliasing turns the whole 3D view black, and depth peeling hides translucent surfaces. At startup the program renders a small test frame with each one and only uses those that draw correctly. Without them the view looks the same apart from slightly rougher edges and approximate blending of overlapping translucent surfaces. `ChemInsight3D --self-check` shows what was decided. To override it, set `CI3D_FXAA` or `CI3D_DEPTH_PEELING` to `0` (off) or `1` (on). If the 3D view is still blank, the driver cannot run VTK at all (VTK needs OpenGL 3.2); update the graphics driver.
+
 **Command-line tools:**
 
 ```bash
