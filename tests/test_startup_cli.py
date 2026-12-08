@@ -128,3 +128,13 @@ def test_real_startup_picker_loads_orbitals(monkeypatch, relative, kind, key):
         assert viewer.recent_files == [source]
     finally:
         viewer.cube_store.close()
+
+
+def test_safe_render_and_report_options_reach_the_viewer(tmp_path, monkeypatch):
+    viewer = Mock()
+    monkeypatch.setattr(ci, "MultiCubeVisualizer", viewer)
+    report = str(tmp_path / "graphics.json")
+    assert ci.main(["--safe-render", "--render-report", report]) == 0
+    assert viewer.return_value.safe_render is True
+    assert viewer.return_value.render_report_path == report
+    viewer.return_value.visualize.assert_called_once_with(startup_source=None)

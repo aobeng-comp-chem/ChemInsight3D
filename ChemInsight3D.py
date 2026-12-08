@@ -141,6 +141,8 @@ class MultiCubeVisualizer(SceneMixin, CameraMixin, AppearanceMixin,
                                                 label=os.path.basename(fname)))
         # (no ValueError if empty — user can drag files in later)
 
+        self.safe_render = False
+        self.render_report_path = None
         self.current_isovalue  = 0.03
         self.current_mol_theme = "Ball and Stick"
         self.surface_opacity   = 1.0
@@ -274,7 +276,7 @@ class MultiCubeVisualizer(SceneMixin, CameraMixin, AppearanceMixin,
         central = QWidget(); cl = QVBoxLayout(central); cl.setContentsMargins(0,0,0,0)
         # lighting='none': the app owns every light (rendering_style); PyVista
         # would otherwise add its own light kit that the app cannot control.
-        self.plotter = QtInteractor(central, lighting='none')
+        self.plotter = QtInteractor(central, lighting='none', multi_samples=0)
         cl.addWidget(self.plotter.interactor)
         self.main_window.setCentralWidget(central)
 
@@ -315,6 +317,8 @@ class MultiCubeVisualizer(SceneMixin, CameraMixin, AppearanceMixin,
         self.main_window.installEventFilter(self._quit_guard)
         self.app.aboutToQuit.connect(self._shutdown_store)
         self.main_window.show()
+        if self.render_report_path:
+            QTimer.singleShot(0, self._write_render_report)
         if startup_source is not None:
             # The orbital picker needs the window and Qt event loop to exist.
             QTimer.singleShot(0, lambda: self._load_startup_source(*startup_source))
@@ -369,6 +373,10 @@ def _parse_startup_args(argv=None):
              "basis file followed optionally by its key file.")
     parser.add_argument("--self-check", action="store_true",
                         help="Report whether the C++ extensions load, then exit.")
+    parser.add_argument("--safe-render", action="store_true",
+                        help="Use standard grid lines and disable advanced GPU rendering passes.")
+    parser.add_argument("--render-report", metavar="PATH",
+                        help="Write graphics diagnostics from the live window to a JSON file.")
     args = parser.parse_args(argv)
     args.cube_files = []
     args.startup_source = None
@@ -398,7 +406,10 @@ def main(argv=None):
     if args.self_check:
         return _self_check()
     pv.global_theme.allow_empty_mesh = True
-    MultiCubeVisualizer(args.cube_files).visualize(startup_source=args.startup_source)
+    viewer = MultiCubeVisualizer(args.cube_files)
+    viewer.safe_render = args.safe_render
+    viewer.render_report_path = args.render_report
+    viewer.visualize(startup_source=args.startup_source)
     return 0
 
 

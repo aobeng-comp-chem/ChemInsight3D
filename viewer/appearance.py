@@ -311,7 +311,10 @@ class AppearanceMixin:
             self._appearance_widgets['mesh_width_value'].setText(f"{self.mesh_line_width:.2f} px")
         for actor in (self.pos_wire_actor, self.neg_wire_actor):
             if actor is not None:
-                mesh_rendering.set_grid_width(actor, self.mesh_line_width)
+                if getattr(self, "safe_render", False):
+                    actor.GetProperty().SetLineWidth(self.mesh_line_width)
+                else:
+                    mesh_rendering.set_grid_width(actor, self.mesh_line_width)
         self.plotter.render()
 
     def toggle_atom_labels(self, state):

@@ -431,7 +431,7 @@ This documentation task changes no application logic, numerical routines or basi
 
 ### Latest regression validation
 
-The complete suite passed after the package reorganization: **445 tests and
+The complete suite passed after the package reorganization and graphics-compatibility update: **449 tests and
 162 subtests**, with **no exclusions**, using `python -m pytest -q`.
 
 Additional checks passed:
@@ -455,6 +455,20 @@ standalone binaries were not rebuilt in this validation; their source staging
 was checked. Hidden tools remain hidden pending extensive scientific validation.
 
 Existing tests cover startup dispatch, readers and Fe(CO)5 regressions, localization, populations/NAOs/bond indices, density/ESP/NCI, quantitative analysis, rendering/appearance/camera/lighting, mesh continuity, exports, sessions and cube storage.
+
+### Graphics compatibility
+
+Validated locally on 8 December 2026: 449 tests and 162 subtests passed,
+including live Qt window checks in normal and compatibility modes.
+
+Current code explicitly configures alpha planes and disables multisampling for
+VTK depth peeling. `--safe-render` provides standard Cartesian line geometry
+without the custom grid shader, FXAA, depth peeling or weighted OIT. Session
+loads and figure exports retain the selected runtime mode. Safe-mode blending
+is approximate; it does not modify scientific data or source basis ordering.
+`--render-report PATH` writes JSON diagnostics from the actual Qt render window.
+These changes require rebuilding older standalone bundles. Testing on the
+reported affected hardware is still required to confirm its blank-viewport cause.
 
 ## 14. Implementation map
 

@@ -186,6 +186,39 @@ For automatic NBO key-file discovery, keep the key files next to the basis file 
 
 For Molden input, the file has to declare `[5D7F]` or `[9G]` if it uses spherical functions.
 
+### Blank 3D viewport on another PC
+
+If menus are visible but the scene is blank, try the compatibility renderer:
+
+```bash
+python3 ChemInsight3D.py --safe-render molecule.cube --render-report graphics.json
+```
+
+With a newly built Windows bundle:
+
+```powershell
+.\ChemInsight3D.exe --safe-render molecule.cube --render-report graphics.json
+```
+
+Compatibility mode uses standard Cartesian grid lines and disables FXAA, depth
+peeling and weighted order-independent transparency. Lines and overlapping
+transparent surfaces may look less smooth or have approximate blending. Scalar
+values, isosurfaces, atom order and basis ordering are unchanged. The mode stays
+active when loading sessions and exporting figures; it is a startup choice,
+not a saved scientific-data setting.
+
+Normal rendering now explicitly requests alpha planes and disables framebuffer
+multisampling, as required by VTK's depth-peeling path. The report is written
+from the actual application's render window after it appears and includes the
+OpenGL vendor/renderer/version information and active rendering flags. It does
+not contain orbital coefficients or cube data. To compare modes, omit
+`--safe-render` and write a second report.
+
+If compatibility mode is also blank, send the graphics report, operating system,
+and whether this is a source run or standalone bundle. Compatibility mode still
+needs a working VTK-compatible OpenGL context; it cannot replace missing graphics
+drivers. Existing downloaded bundles need rebuilding to include these changes.
+
 **Command-line tools:**
 
 ```bash
