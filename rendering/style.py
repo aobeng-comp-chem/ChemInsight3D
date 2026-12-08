@@ -356,115 +356,8 @@ def _settings_from_dict(defaults, data):
 
 # ── Applying a style to a plotter ─────────────────────────────────────────────
 
-# Some OpenGL drivers draw parts of VTK's pipeline wrongly. With Mesa's
-# llvmpipe software renderer (PCs without GPU acceleration, VMs, remote
-# sessions) VTK 9.6 returns an all-black frame when FXAA is on, so the viewport
-# looks blank, and depth peeling drops every translucent surface. Each feature
-# is tested once per process in a small off-screen plotter and only used where
-# it draws correctly. An environment variable set to 0 or 1 skips the test.
-FXAA_ENV = "CI3D_FXAA"
-DEPTH_PEELING_ENV = "CI3D_DEPTH_PEELING"
-_driver_ok = {}             # feature name -> result of its one-time test
-
-
-def fxaa_supported():
-    """Whether this machine's OpenGL driver draws VTK's FXAA pass correctly."""
-    return _driver_supports("fxaa", FXAA_ENV, _fxaa_test_render)
-
-
-def depth_peeling_supported():
-    """Whether this machine's OpenGL driver draws translucency with depth peeling."""
-    return _driver_supports("depth_peeling", DEPTH_PEELING_ENV, _peeling_test_render)
-
-
-def check_driver_features():
-    """Run the driver tests now; call outside any render (never from a StartEvent)."""
-    fxaa_supported()
-    depth_peeling_supported()
-
-
-def _driver_supports(name, env_var, test):
-    if name not in _driver_ok:
-        import os
-        forced = os.environ.get(env_var, "").strip()
-        if forced in ("0", "1"):
-            _driver_ok[name] = forced == "1"
-        else:
-            try:
-                _driver_ok[name] = bool(test())
-            except Exception:       # no test frame at all: use the plainest pipeline
-                _driver_ok[name] = False
-    return _driver_ok[name]
-
-
-def _test_plotter():
-    """A small off-screen plotter configured like the viewer's (white background)."""
-    import pyvista as pv
-    plotter = pv.Plotter(off_screen=True, window_size=(64, 64), lighting="none")
-    plotter.set_background("white")
-    plotter.enable_parallel_projection()
-    plotter.camera_position = [(0, 0, 10), (0, 0, 0), (0, 1, 0)]
-    plotter.camera.parallel_scale = 1.0
-    return plotter
-
-
-def _frame(plotter):
-    plotter.render()
-    return plotter.screenshot(return_img=True)[:, :, :3].astype(float)
-
-
-def _fxaa_test_render(tolerance=24.0):
-    """
-    True when a frame drawn with FXAA matches the same frame without it.
-    Correct FXAA only softens edges, a few levels on average; the broken pass
-    differs by most of the colour range.
-    """
-    import numpy as np
-    import pyvista as pv
-    plotter = _test_plotter()
-    try:
-        plotter.add_mesh(pv.Sphere(radius=0.6), color=(0.8, 0.1, 0.1), lighting=False)
-        renderer = plotter.renderer
-        renderer.SetUseDepthPeeling(False)
-        renderer.SetUseFXAA(False)
-        plain = _frame(plotter)
-        renderer.SetUseFXAA(True)
-        smoothed = _frame(plotter)
-    finally:
-        plotter.close()
-    if not (plain.min(axis=2) > 240).any():
-        return False            # the plain frame is wrong too
-    return float(np.abs(plain - smoothed).mean()) < tolerance
-
-
-def _peeling_test_render(tolerance=20.0):
-    """
-    True when depth peeling composites a red 50 % square over a blue 50 %
-    square on white to the exact front-to-back colour (191, 64, 128).
-    """
-    import numpy as np
-    import pyvista as pv
-    plotter = _test_plotter()
-    try:
-        for z, color in ((0.0, (0.0, 0.0, 1.0)), (1.0, (1.0, 0.0, 0.0))):
-            plotter.add_mesh(pv.Plane(center=(0, 0, z), direction=(0, 0, 1), i_size=1, j_size=1),
-                             color=color, opacity=0.5, lighting=False)
-        renderer = plotter.renderer
-        renderer.SetUseFXAA(False)
-        renderer.SetUseDepthPeeling(True)
-        renderer.SetMaximumNumberOfPeels(32)
-        renderer.SetOcclusionRatio(0.0)
-        centre = _frame(plotter)[32, 32]
-        peeled = bool(renderer.GetLastRenderingUsedDepthPeeling())
-    finally:
-        plotter.close()
-    expected = np.array([191.25, 63.75, 127.5])
-    return peeled and float(np.abs(centre - expected).max()) < tolerance
-
-
 def apply_render_style(plotter, style):
     """Push the lights to a plotter and settle depth peeling."""
-    check_driver_features()     # here, never from inside a frame's StartEvent
     apply_lighting(plotter.renderer, style.lighting)
     enable_coincident_line_offset()
     update_render_passes(plotter, style)
@@ -490,7 +383,6 @@ def install_auto_render_passes(plotter, current_style):
     covered without each code path having to remember it. current_style is a
     callable returning the RenderStyle in force. Installed once per plotter.
     """
-    check_driver_features()
     if getattr(plotter, "_ci3d_pass_observer", None) is None:
         plotter._ci3d_pass_observer = plotter.ren_win.AddObserver(
             "StartEvent", lambda *_: update_render_passes(plotter, current_style()))
@@ -521,10 +413,8 @@ def update_render_passes(plotter, style):
     # MSAA/SSAA can bypass depth peeling on supported VTK backends. The
     # renderer's post-process FXAA smooths thin mesh lines while preserving
     # the ordered transparency pass and the original surface geometry.
-    # Drivers that draw FXAA as a black frame get plain rendering instead.
-    renderer.SetUseFXAA(fxaa_supported())
-    peel = (bool(style.depth_peeling) and depth_peeling_supported()
-            and scene_has_translucency(renderer))
+    renderer.SetUseFXAA(True)
+    peel = bool(style.depth_peeling) and scene_has_translucency(renderer)
     renderer.SetUseDepthPeeling(peel)
     if peel:
         # Complex orbital lobes and their front/back grid curves can exceed

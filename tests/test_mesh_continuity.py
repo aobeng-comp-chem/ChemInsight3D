@@ -28,8 +28,6 @@ def test_rear_curves_remain_visible_with_smoothing_and_depth_peeling():
     import pyvista as pv
     import ChemInsight3D as ci
     from rendering import style as rs
-    if not rs.depth_peeling_supported():
-        pytest.skip("this OpenGL driver cannot depth-peel, so the app does not use it")
     p = pv.Plotter(off_screen=True, window_size=(500, 500), lighting="none")
     try:
         sphere = pv.Sphere(theta_resolution=100, phi_resolution=100)
@@ -57,7 +55,7 @@ def test_rear_curves_remain_visible_with_smoothing_and_depth_peeling():
             for dy in (-1, 0, 1):
                 present |= darkening[np.clip(y + dy, 0, 499), np.clip(x + dx, 0, 499)] > 2
         assert present.mean() > .995
-        assert bool(p.renderer.GetUseFXAA()) == rs.fxaa_supported()
+        assert p.renderer.GetUseFXAA()
         assert p.renderer.GetLastRenderingUsedDepthPeeling()
         np.testing.assert_array_equal(sphere.points, original)
         # Far-side grid fragments must not leak as dashed marks through an
