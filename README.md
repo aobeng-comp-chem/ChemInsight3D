@@ -2,6 +2,23 @@
 
 ChemInsight3D is a Python program for visualizing molecular orbitals and electron density in 3D. It reads wavefunctions from Gaussian (`.fchk`/`.fck`), Molden (`.molden`) and NBO (`.47`/`.31` with a key file) output. From them it computes orbital and density grids (cube data), localizes orbitals (Pipek–Mezey or Boys), and displays the results. It also computes bond orders, the electrostatic potential and non-covalent interaction surfaces, shows orbital energy diagrams, and opens existing `.cube` files.
 
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/0970f44e-97db-4f8a-8bd7-888bd0eac06f" width="820"
+       alt="ChemInsight3D main window showing a localized orbital of Fe(CO)5 with its atomic population breakdown">
+</p>
+<p align="center"><em>Main window: NLMO 22 of Fe(CO)<sub>5</sub> from <code>test_files/closed-shell/cfour/MOLDEN.47</code>, isovalue 0.035, with its AO-basis population.</em></p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="https://github.com/user-attachments/assets/e84b2075-001c-487a-b35d-b16559dfcf99" alt="Contour plot of NLMO 22 in the XZ plane"></td>
+    <td width="50%"><img src="https://github.com/user-attachments/assets/1f2f0229-1f17-4122-9864-302422375703" alt="Axial probability profile of NLMO 22 along the Fe z axis"></td>
+  </tr>
+  <tr>
+    <td><em>Contour slice of the same orbital in the XZ plane, exported from the contour viewer.</em></td>
+    <td><em>Axial profile of ψ² along the z axis through Fe, exported from the radial profile viewer.</em></td>
+  </tr>
+</table>
+
 ## Download
 
 Ready-to-run bundles are attached to each [release](https://github.com/aobeng-comp-chem/ChemInsight3D/releases). They contain their own Python and every package, so nothing else needs to be installed.
@@ -213,6 +230,17 @@ The Fe(CO)₅ regression tests in `tests/test_feco5_regression.py` read these fi
 - `test_files/closed-shell/cfour/MOLDEN_new.molden`
 - `test_files/closed-shell/cfour/MOLDEN.47`
 - `test_files/closed-shell/cfour/MOLDEN.40`
+
+
+## Gallery
+
+<details>
+<summary>All views for the Fe(CO)<sub>5</sub> test case (click to expand)</summary>
+
+<img src="https://github.com/user-attachments/assets/90fe36a4-acf6-4ae7-8207-d83cbf621c01" alt="Sixteen ChemInsight3D views of Fe(CO)5: 3D orbital, appearance controls, Mayer bond orders, basis and coefficient tables, contour and radial viewers, and exported plots">
+
+<em>Application views and exports for <code>MOLDEN.47</code>, 200-point grid. Every panel is a program view or a plot exported from its dialogs.</em>
+</details>
 
 ## Author
 
