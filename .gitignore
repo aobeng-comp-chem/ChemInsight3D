@@ -111,3 +111,6 @@ chemview-linux.tar.gz
 
 # Local screenshots for inspection and GitHub attachments
 /screenshot/
+
+# Local render diagnostics
+/graphics.json
