@@ -6,7 +6,6 @@ which inherits it; its methods use the viewer's state through self.
 """
 import dataclasses
 from rendering import style as rendering_style
-from rendering.compatibility import configure_render_window, write_render_report
 from PyQt5.QtWidgets import (
     QVBoxLayout, QSlider, QCheckBox, QPushButton, QLabel, QButtonGroup,
     QRadioButton, QSpinBox, QDoubleSpinBox, QGridLayout
@@ -24,23 +23,11 @@ class LightingMixin:
 
     def _configure_renderer(self):
         """Apply self.render_style to the plotter (the plotter has no lights of its own)."""
-        configure_render_window(self.plotter, getattr(self, "safe_render", False))
         rendering_style.apply_render_style(self.plotter, self.render_style)
         rendering_style.install_auto_render_passes(self.plotter, lambda: self.render_style)
         if self._label_observer is None:
             self._label_observer = self.plotter.ren_win.AddObserver(
                 "StartEvent", lambda *_: self._update_atom_label_offsets())
-
-    def _write_render_report(self):
-        """Capture the live Qt render context after the window has been shown."""
-        try:
-            self.plotter.render()
-            write_render_report(self.plotter, self.render_report_path)
-            self.main_window.statusBar().showMessage(
-                f"Graphics report saved: {self.render_report_path}", 15000)
-        except Exception as exc:
-            self.main_window.statusBar().showMessage(
-                f"Could not write graphics report: {exc}", 15000)
 
     def _set_render_style(self, style):
         """

@@ -108,9 +108,3 @@ pyproject.toml
 chemview-linux.tar.gz
 # Review screenshots, comparison renders and scratch experiments
 /chatgpt_review/
-
-# Local screenshots for inspection and GitHub attachments
-/screenshot/
-
-# Local render diagnostics
-/graphics.json

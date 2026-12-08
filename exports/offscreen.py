@@ -18,7 +18,6 @@ from __future__ import annotations
 
 from rendering import camera as camera_utils
 from rendering import style as rendering_style
-from rendering.compatibility import configure_render_window
 
 # Largest image side rendered in one piece. Every current desktop GPU allows
 # at least 16384 x 16384 renderbuffers; above that, tiling is the only option.
@@ -113,7 +112,6 @@ def render_full_size(source_plotter, style, scale, transparent):
     plotter = None
     try:
         plotter = pv.Plotter(off_screen=True, window_size=target, lighting="none")
-        configure_render_window(plotter, getattr(source_plotter, "_ci3d_safe_render", False))
         renderer = plotter.renderer
         renderer.SetBackground(source_plotter.renderer.GetBackground())
         for prop in copy_scene_props(source_plotter.renderer, scale):

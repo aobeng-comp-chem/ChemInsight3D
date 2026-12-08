@@ -20,8 +20,7 @@ from PyQt5.QtCore import QTimer, QSignalBlocker
 from .common import (
     GRID_LINES_PER_AXIS, LABEL_MARGIN_PX, MESH_LINE_COLOR, MESH_LINE_OPACITY,
     MESH_LINE_WIDTH, _hex_to_rgb255, _join_meshes, _sphere_mesh, _tube_mesh,
-    is_open_surface, pad_grid_with_zeros, space_filling_radius,
-    build_cartesian_grid_lines
+    is_open_surface, pad_grid_with_zeros, space_filling_radius
 )
 
 
@@ -133,16 +132,6 @@ class SceneMixin:
         boxes = np.array([m.bounds for m in surfaces]).reshape(-1, 3, 2)
         bounds = np.column_stack((boxes[:, :, 0].min(axis=0),
                                   boxes[:, :, 1].max(axis=0))).ravel()
-        if getattr(self, "safe_render", False):
-            # Standard line geometry avoids custom fragment-shader replacements.
-            lines = build_cartesian_grid_lines(mesh, GRID_LINES_PER_AXIS, bounds)
-            if not lines.n_points:
-                return None
-            actor = self.plotter.add_mesh(
-                lines, color=MESH_LINE_COLOR, line_width=self.mesh_line_width,
-                opacity=MESH_LINE_OPACITY, lighting=False, show_scalar_bar=False)
-            actor.GetMapper().SetRelativeCoincidentTopologyLineOffsetParameters(-1, -10)
-            return actor
         actor = self.plotter.add_mesh(
             pv.PolyData(mesh.points, faces=mesh.faces),
             color=MESH_LINE_COLOR,

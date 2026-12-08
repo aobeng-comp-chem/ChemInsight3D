@@ -413,9 +413,8 @@ def update_render_passes(plotter, style):
     # MSAA/SSAA can bypass depth peeling on supported VTK backends. The
     # renderer's post-process FXAA smooths thin mesh lines while preserving
     # the ordered transparency pass and the original surface geometry.
-    safe_render = bool(getattr(plotter, "_ci3d_safe_render", False))
-    renderer.SetUseFXAA(not safe_render)
-    peel = bool(style.depth_peeling) and not safe_render and scene_has_translucency(renderer)
+    renderer.SetUseFXAA(True)
+    peel = bool(style.depth_peeling) and scene_has_translucency(renderer)
     renderer.SetUseDepthPeeling(peel)
     if peel:
         # Complex orbital lobes and their front/back grid curves can exceed
