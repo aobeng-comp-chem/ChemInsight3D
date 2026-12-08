@@ -57,10 +57,11 @@ class DriverCheckTest(_CleanCache):
 def _counts(image):
     image = image.astype(int)
     white = np.count_nonzero(image.min(axis=2) > 240)
-    red = np.count_nonzero((image[:, :, 0] > image[:, :, 1] + 30)
-                           & (image[:, :, 0] > image[:, :, 2] + 30))
-    blue = np.count_nonzero((image[:, :, 2] > image[:, :, 0] + 30)
-                            & (image[:, :, 1] > image[:, :, 0] + 30))
+    # Lobe colours at 55 % over white are pale: about (220, 140, 145) and (192, 216, 230).
+    red = np.count_nonzero((image[:, :, 0] > image[:, :, 1] + 25)
+                           & (image[:, :, 0] > image[:, :, 2] + 25))
+    blue = np.count_nonzero((image[:, :, 2] > image[:, :, 0] + 25)
+                            & (image[:, :, 1] > image[:, :, 0] + 10))
     return white, red, blue
 
 
